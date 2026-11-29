@@ -19,13 +19,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
+      # Vérifie aussi l'empreinte de gradle-wrapper.jar, que distributionSha256Sum ne couvre pas.
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
 
       # Modèle vocal intégré à l'APK (42 Mo), téléchargé par Gradle : gardé en cache plutôt que retéléchargé.
       - uses: actions/cache@v6

@@ -88,6 +88,8 @@ object PackFormat {
     const val MAX_UNCOMPRESSED_BYTES = 500L * 1024 * 1024
     const val MAX_MANIFEST_BYTES = 1024 * 1024
     const val MAX_SOUNDS = 500
+    /** Entrées lues dans l'archive : les sons, plus le manifeste, la signature, la clé, les licences et de la marge. */
+    const val MAX_ENTRIES = MAX_SOUNDS + 32
     const val BASE_PACK_ID = "sonorama.base"
 
     /** Pages intégrées à l'appli : un pack peut les compléter sans les déclarer. */

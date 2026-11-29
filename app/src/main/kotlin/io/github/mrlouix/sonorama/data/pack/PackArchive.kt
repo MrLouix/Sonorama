@@ -25,17 +25,23 @@ object PackArchive {
     /** Première passe : trouve, lit et valide le manifeste. */
     fun readManifest(open: () -> InputStream): ManifestFile {
         var entries = 0
+        var skipped = 0L
+        val skipBuffer = ByteArray(8 * 1024)
         val bytes = try {
             ZipInputStream(open().buffered()).use { zip ->
                 var found: ByteArray? = null
                 while (found == null) {
                     val entry = zip.nextEntry ?: break
                     entries++
+                    if (entries > PackFormat.MAX_ENTRIES) throw PackException(PackError.TOO_LARGE)
                     if (!entry.isDirectory && entry.name == PackFormat.MANIFEST) {
                         found = zip.readAtMost(PackFormat.MAX_MANIFEST_BYTES + 1)
                         if (found.size > PackFormat.MAX_MANIFEST_BYTES) {
                             throw PackException(PackError.MANIFEST_UNREADABLE, "manifest.json > 1 Mo")
                         }
+                    } else {
+                        // Une entrée ignorée est tout de même décompressée pour passer à la suivante : on la plafonne.
+                        skipped = zip.drainInto(skipBuffer, skipped, PackFormat.MAX_UNCOMPRESSED_BYTES)
                     }
                 }
                 found
@@ -76,6 +82,7 @@ object PackArchive {
         var signingKey: ByteArray? = null
         var manifestSeen = false
         var total = 0L
+        var entries = 0
         val buffer = ByteArray(64 * 1024)
         val archiveDigest = MessageDigest.getInstance("SHA-256")
         try {
@@ -84,6 +91,7 @@ object PackArchive {
                 while (true) {
                     checkCancelled()
                     val entry = zip.nextEntry ?: break
+                    if (++entries > PackFormat.MAX_ENTRIES) throw PackException(PackError.TOO_LARGE)
                     val name = entry.name
                     if (entry.isDirectory) continue
                     when (name) {
@@ -105,7 +113,11 @@ object PackArchive {
                             continue
                         }
                     }
-                    if ((name !in wanted && name != PackFormat.LICENSES) || name in copied) continue
+                    if ((name !in wanted && name != PackFormat.LICENSES) || name in copied) {
+                        // Entrée ignorée : elle est décompressée pour passer à la suivante, donc comptée dans le plafond.
+                        total = zip.drainInto(buffer, total, maxBytes)
+                        continue
+                    }
                     val out = File(root, name).canonicalFile
                     if (!out.path.startsWith(root.path + File.separator)) {
                         throw PackException(PackError.UNSAFE_PATH, name)
@@ -164,6 +176,17 @@ object PackArchive {
     private fun isOgg(file: File): Boolean = file.inputStream().use { stream ->
         val magic = stream.readAtMost(4)
         magic.size == 4 && magic.decodeToString() == "OggS"
+    }
+}
+
+/** Lit et jette la suite du flux ; [total] + octets lus ne doit pas dépasser [limit]. Renvoie le nouveau total. */
+private fun InputStream.drainInto(buffer: ByteArray, total: Long, limit: Long): Long {
+    var sum = total
+    while (true) {
+        val read = read(buffer)
+        if (read < 0) return sum
+        sum += read
+        if (sum > limit) throw PackException(PackError.TOO_LARGE)
     }
 }
 
