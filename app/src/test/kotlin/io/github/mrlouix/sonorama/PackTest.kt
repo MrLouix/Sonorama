@@ -178,6 +178,22 @@ class PackTest {
     }
 
     @Test
+    fun `ignored entries count toward the size and entry limits`() {
+        val ignored = zip("manifest.json" to manifest().toByteArray(), "junk.bin" to ByteArray(4096), "audio/rain.ogg" to ogg)
+        val parsed = PackArchive.readManifest { ignored.inputStream() }
+        assertEquals(
+            PackError.TOO_LARGE,
+            errorOf { PackArchive.extract(parsed, { ignored.inputStream() }, temp.newFolder("d"), maxBytes = 1024) },
+        )
+
+        val many = zip(
+            *Array(PackFormat.MAX_ENTRIES + 1) { "junk/$it.bin" to ByteArray(0) },
+            "manifest.json" to manifest().toByteArray(),
+        )
+        assertEquals(PackError.TOO_LARGE, errorOf { PackArchive.readManifest { many.inputStream() } })
+    }
+
+    @Test
     fun `archives are refused with a precise reason`() {
         assertEquals(PackError.NOT_A_ZIP, errorOf { PackArchive.readManifest { "plain text".byteInputStream() } })
         val noManifest = zip("audio/rain.ogg" to ogg)
