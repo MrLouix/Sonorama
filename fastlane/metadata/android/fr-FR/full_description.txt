@@ -1,4 +1,4 @@
-Sonorama joue des sons d'ambiance en boucle et les mixe en direct depuis des pages de cartes tactiles. Elle est pensée pour lire des histoires aux enfants et pour mener des parties de jeu de rôle : une main suffit, sans quitter le livre ou la table des yeux.
+Sonorama joue des sons d'ambiance en boucle et les mixe en direct depuis des pages de cartes tactiles. Elle est pensée pour lire des histoires à voix haute et pour mener des parties de jeu de rôle : une main suffit, sans quitter le livre ou la table des yeux.
 
 • Une grille de cartes : un appui lance ou arrête un son, toujours en fondu.
 • Un mode plan : préparez plusieurs changements, appliquez-les ensemble en fondu croisé.
@@ -10,4 +10,4 @@ Sonorama joue des sons d'ambiance en boucle et les mixe en direct depuis des pag
 • 36 sons fournis : nature, animaux, ville, technologie, météo, transports, féerie.
 • D'autres sons par packs ZIP, importés depuis le téléphone ; le format est ouvert.
 
-Aucun compte, aucune publicité, aucune télémétrie. L'appli ne demande aucun accès réseau.
+Aucun compte, aucune publicité, aucune télémétrie. L'appli ne demande aucun accès réseau. Libre et open source (GPL-3.0).

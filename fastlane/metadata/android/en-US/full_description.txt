@@ -1,4 +1,4 @@
-Sonorama plays looping ambient sounds and mixes them live from pages of touch cards. It is made for reading stories to children and for running tabletop role-playing games: one hand is enough, without looking away from the book or the table.
+Sonorama plays looping ambient sounds and mixes them live from pages of touch cards. It is made for reading stories aloud and for running tabletop role-playing games: one hand is enough, without looking away from the book or the table.
 
 • A grid of cards: one tap starts or stops a sound, always with a fade.
 • A plan mode: prepare several changes, then apply them together with a crossfade.
@@ -10,4 +10,4 @@ Sonorama plays looping ambient sounds and mixes them live from pages of touch ca
 • 36 sounds included: nature, animals, city, technology, weather, transport, fairytale.
 • More sounds as ZIP packs imported from the phone; the format is open.
 
-No account, no ads, no tracking. The app requests no network access.
+No account, no ads, no tracking. The app requests no network access. Free and open source (GPL-3.0).
