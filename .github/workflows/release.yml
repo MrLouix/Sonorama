@@ -16,8 +16,20 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Environnement GitHub « play-store » : y régler les relecteurs obligatoires (approbation avant l'envoi)
+    # et y déplacer les secrets.
+    environment: play-store
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Refuse un tag posé sur un commit qui n'est pas dans main.
+      - name: Le tag est sur main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::Le tag $GITHUB_REF_NAME n'est pas sur main : publication refusée."; exit 1; }
 
       - uses: actions/setup-java@v6
         with:
@@ -55,7 +67,7 @@ jobs:
 
       # L'AAB part directement sur Play : pas d'artefact GitHub (quota de stockage Actions).
       - name: Envoi sur la piste internal
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: io.github.mrlouix.sonorama

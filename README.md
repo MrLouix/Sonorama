@@ -86,7 +86,8 @@ Le workflow `.github/workflows/release.yml` envoie l'AAB sur la piste **internal
 
 **Comment ça marche**
 
-1. `git tag v0.1.1 && git push origin v0.1.1` lance le workflow.
+1. `git tag v0.1.1 && git push origin v0.1.1` lance le workflow, sur un commit de `main` : un tag posé ailleurs est refusé.
+   Le job attend ensuite l'approbation d'un relecteur de l'environnement GitHub `play-store`.
 2. Il reconstitue `keystore.properties` et le fichier `.jks` dans le dossier temporaire du runner, depuis les secrets
    du dépôt. Les deux sont supprimés à la fin du job.
 3. Il lance `./gradlew testDebugUnitTest bundleRelease -PversionCode=<numéro d'exécution> -PversionName=<tag sans le v>`.
@@ -107,7 +108,9 @@ Un `versionCode` déjà envoyé ne peut jamais être réutilisé. Relancer le wo
 2. **Compte de service Google.** Dans Google Cloud : activer l'API *Google Play Android Developer*, créer un compte
    de service, puis une clé JSON. Dans la Play Console (Utilisateurs et autorisations) : inviter l'adresse du compte
    de service et lui donner, sur cette appli, le droit de publier des versions sur les pistes de test.
-3. **Secrets du dépôt** (Settings → Secrets and variables → Actions) :
+3. **Environnement `play-store`** (Settings → Environments → New environment) : ajouter soi-même comme *Required
+   reviewer* (le job attend alors un clic « Approve » avant tout envoi), et limiter *Deployment branches and tags* aux tags `v*`.
+4. **Secrets de l'environnement** (dans `play-store` → Environment secrets, de préférence ; les secrets du dépôt marchent aussi) :
 
    | Secret | Contenu |
    |---|---|
@@ -117,10 +120,10 @@ Un `versionCode` déjà envoyé ne peut jamais être réutilisé. Relancer le wo
    | `UPLOAD_KEY_PASSWORD` | `keyPassword` |
    | `PLAY_SERVICE_ACCOUNT_JSON` | le contenu complet du JSON du compte de service |
 
-4. **Publier.** Pousser un tag `v*` ; la version apparaît sur la piste internal, à installer par les testeurs internes.
+5. **Publier.** Pousser un tag `v*` ; la version apparaît sur la piste internal, à installer par les testeurs internes.
    Pour passer en production, promouvoir la version depuis la Play Console (ou changer `track` dans le workflow).
 
-La clé d'envoi et le JSON du compte de service ne se commitent jamais.
+L'action d'envoi est épinglée sur un SHA de commit (Dependabot la met à jour). La clé d'envoi et le JSON du compte de service ne se commitent jamais.
 
 La fiche réutilise `fastlane/metadata/android`. Il lui manque encore l'icône (`images/icon.png`, 512 × 512) et la
 bannière (`images/featureGraphic.png`, 1024 × 500, sans transparence), ainsi que des captures en anglais. Un
