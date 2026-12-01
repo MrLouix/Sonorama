@@ -103,6 +103,7 @@ compte personnel récent doit d'abord faire tourner un test fermé : 12 testeurs
 | `.claude/skills/` | Skills Claude Code : constituer un pack, générer des sons par IA |
 | `docs/` | [Spécification](docs/specification.md), [plan de codage](docs/plan-de-codage.md), [format des packs](docs/format-pack.md) |
 | `fastlane/metadata` | Fiche de l'appli pour F-Droid et le Play Store |
+| `site/` | Page de présentation, publiée sur GitHub Pages par `.github/workflows/pages.yml` (images reprises de la fiche) |
 
 ## Fabriquer un pack de sons
 
