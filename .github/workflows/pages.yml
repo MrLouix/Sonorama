@@ -1,0 +1,58 @@
+name: Site
+
+# Publie site/ sur GitHub Pages. À activer une fois : Settings > Pages > Source : GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - fastlane/metadata/android/fr-FR/images/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Une seule publication à la fois ; celle en cours va à son terme.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Les images viennent de la fiche du Play Store plutôt que d'une copie versionnée dans site/.
+      - name: Assemblage du site
+        run: |
+          cp -r site _site
+          mkdir -p _site/images
+          cp fastlane/metadata/android/fr-FR/images/icon.png _site/images/icon.png
+          for n in 2 3 4 5 6; do
+            cp "fastlane/metadata/android/fr-FR/images/phoneScreenshots/$n.png" "_site/images/screen-$n.png"
+          done
+
+      # Le site n'est publié qu'ici : l'artefact ne sert qu'au déploiement, gardé 1 jour.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
