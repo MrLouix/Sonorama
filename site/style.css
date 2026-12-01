@@ -14,6 +14,9 @@
   --card-border: #dfe3eb;
   --link: #003366;
   --accent: #006a6a;
+  --chip: #d3e4ff;
+  --chip-border: #003366;
+  --chip-text: #001c3b;
   --shadow: 0 12px 32px rgb(0 28 59 / 18%);
 }
 
@@ -28,6 +31,9 @@
     --card-border: #30353b;
     --link: #a5c8ff;
     --accent: #66cccc;
+    --chip: #003366;
+    --chip-border: #a5c8ff;
+    --chip-text: #d3e4ff;
     --shadow: 0 12px 32px rgb(0 0 0 / 45%);
   }
 }
@@ -212,6 +218,144 @@ h2 {
   color: var(--text-muted);
 }
 
+/* Mode vocal */
+
+.demo {
+  margin: 0 0 40px;
+  padding: 28px 32px;
+  border-left: 6px solid var(--gold);
+  border-radius: 24px;
+  background: var(--card);
+}
+
+.demo blockquote {
+  margin: 0;
+}
+
+.demo blockquote p {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+mark {
+  padding: 0 0.2em;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #261900;
+  font-style: normal;
+}
+
+.demo figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 20px;
+}
+
+.demo-label {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border: 2px solid var(--chip-border);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--chip-text);
+  font-weight: 600;
+}
+
+/* Anneau du temps restant, comme sur les cartes déclenchées à la voix. */
+.ring {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(var(--chip-border) var(--left), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px);
+  mask: radial-gradient(circle, transparent 5px, #000 6px);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.steps h3 {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 32px;
+  margin: 40px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--card-border);
+  list-style: none;
+}
+
+.facts li {
+  position: relative;
+  padding-left: 28px;
+}
+
+.facts li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.55em;
+  width: 12px;
+  height: 7px;
+  border-bottom: 3px solid var(--accent);
+  border-left: 3px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
 /* Captures */
 
 .gallery {
@@ -328,6 +472,19 @@ footer ul {
 
   .features {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .demo {
+    padding: 22px 20px;
   }
 
   .pair {

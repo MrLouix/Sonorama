@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sonorama — sons d'ambiance pour les histoires et les jeux de rôle</title>
-  <meta name="description" content="Appli Android libre qui mixe en direct des sons d'ambiance en boucle, pour lire des histoires à voix haute et mener des parties de jeu de rôle. Sans compte, sans publicité, sans accès réseau.">
+  <title>Sonorama — les sons de l'histoire, au fil de votre voix</title>
+  <meta name="description" content="Appli Android libre pour lire des histoires à voix haute&nbsp;: elle reconnaît les mots-clés pendant que vous lisez et fait entendre les sons de l'histoire. Reconnaissance hors ligne, sans compte ni publicité.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#003366">
   <link rel="icon" type="image/png" href="images/icon.png">
@@ -12,7 +12,7 @@
   <link rel="alternate" hreflang="en" href="en/">
   <link rel="stylesheet" href="style.css">
   <meta property="og:title" content="Sonorama">
-  <meta property="og:description" content="Sons d'ambiance à mixer pour les histoires et les jeux de rôle">
+  <meta property="og:description" content="Les sons de l'histoire, au fil de votre voix">
   <meta property="og:image" content="images/icon.png">
   <meta property="og:locale" content="fr_FR">
 </head>
@@ -28,18 +28,19 @@
 
       <div class="hero-body">
         <div>
-          <h1>Des sons d'ambiance à mixer en direct</h1>
-          <p class="lead">Pour lire des histoires à voix haute et mener des parties de jeu de rôle.</p>
-          <p>Une grille de cartes, un bouton play/pause : une main suffit, sans quitter le livre ou la table des yeux.
-            Sonorama est une appli Android libre, sans compte, sans publicité et sans accès réseau.</p>
+          <h1>Les sons de l'histoire, au fil de votre voix</h1>
+          <p class="lead">Lisez à voix haute&nbsp;: Sonorama entend «&nbsp;chouette&nbsp;», «&nbsp;pluie&nbsp;» ou «&nbsp;océan&nbsp;» et fait jouer le
+            son au bon moment, sans que vous touchiez l'écran.</p>
+          <p>Une appli Android libre pour lire des histoires aux enfants, avec une ambiance sonore qui suit le récit.
+            La reconnaissance se fait sur le téléphone, hors ligne&nbsp;: rien n'est enregistré, rien n'est envoyé.</p>
           <div class="actions">
             <a class="button" href="https://github.com/MrLouix/Sonorama">Voir le projet sur GitHub</a>
-            <p class="status">En préparation : l'appli n'est pas encore disponible au téléchargement.</p>
+            <p class="status">En préparation&nbsp;: l'appli n'est pas encore disponible au téléchargement.</p>
           </div>
         </div>
         <figure class="phone">
           <img src="images/screen-2.png" width="1078" height="2338"
-            alt="La page Nature et météo de Sonorama : une grille de cartes de sons, dont Oiseaux et Vagues allumées.">
+            alt="La page Nature et météo de Sonorama&nbsp;: une grille de cartes de sons, dont Oiseaux et Vagues allumées.">
         </figure>
       </div>
     </div>
@@ -49,26 +50,74 @@
   </header>
 
   <main id="contenu">
-    <section aria-labelledby="t-apercu">
+    <section aria-labelledby="t-vocal">
+      <div class="wrap">
+        <h2 id="t-vocal">Le mode vocal</h2>
+        <p class="intro">Allumez le micro et lisez normalement. Chaque fois qu'un mot-clé de la page passe dans
+          l'histoire, le son correspondant se lève pendant quelques secondes, puis s'efface.</p>
+
+        <figure class="demo">
+          <blockquote>
+            <p>Ce soir-là, une <mark>chouette</mark> hululait près de la <mark>cheminée</mark>, tandis que
+              <mark>le vent</mark> secouait les volets.</p>
+          </blockquote>
+          <figcaption>
+            <span class="demo-label">Sons lancés&nbsp;:</span>
+            <ul class="chips">
+              <li><span class="ring" style="--left: 80%" aria-hidden="true"></span>Chouette</li>
+              <li><span class="ring" style="--left: 55%" aria-hidden="true"></span>Feu de camp</li>
+              <li><span class="ring" style="--left: 30%" aria-hidden="true"></span>Vent</li>
+            </ul>
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li>
+            <h3>Une page par histoire</h3>
+            <p>Rassemblez sur une page les sons dont l'histoire aura besoin. Seules les cartes de la page affichée
+              peuvent se déclencher.</p>
+          </li>
+          <li>
+            <h3>Des mots-clés pour chaque son</h3>
+            <p>Les 36 sons fournis en ont déjà&nbsp;: «&nbsp;hibou&nbsp;» ou «&nbsp;chouette&nbsp;» pour la chouette, «&nbsp;cheminée&nbsp;» ou
+              «&nbsp;braises&nbsp;» pour le feu. Ajoutez les vôtres, même de plusieurs mots.</p>
+          </li>
+          <li>
+            <h3>Lisez, l'appli écoute</h3>
+            <p>Un mot-clé entendu lance le son en fondu, de 3 à 30 secondes selon votre réglage. Un anneau sur la
+              carte montre le temps restant&nbsp;; un appui garde le son.</p>
+          </li>
+        </ol>
+
+        <ul class="facts">
+          <li>Les sons de la voix s'ajoutent à l'ambiance de fond, sans l'interrompre.</li>
+          <li>Reconnaissance hors ligne, sur le téléphone, avec Vosk. Aucun son n'est enregistré.</li>
+          <li>Le micro se coupe en pause, et l'écoute s'arrête seule après 5 minutes sans mot-clé.</li>
+          <li>Modèle français intégré&nbsp;; le modèle anglais officiel de Vosk s'importe en un fichier.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="t-apercu">
       <div class="wrap">
         <h2 id="t-apercu">Aperçu</h2>
-        <p class="intro">Chaque carte joue un son en boucle. Un appui le lance ou l'arrête, toujours en fondu, et
+        <p class="intro">Chaque carte joue un son en boucle. Un appui la lance ou l'arrête, toujours en fondu, et
           plusieurs sons se superposent pour former une ambiance.</p>
         <ul class="gallery">
           <li><figure>
             <img src="images/screen-3.png" width="1078" height="2338" loading="lazy"
-              alt="Mode plan : deux cartes marquées en attente, prêtes à être appliquées ensemble.">
+              alt="Mode plan&nbsp;: deux cartes marquées en attente, prêtes à être appliquées ensemble.">
             <figcaption>Le mode plan prépare plusieurs changements avant de les lancer.</figcaption>
           </figure></li>
           <li><figure>
             <img src="images/screen-4.png" width="1078" height="2338" loading="lazy"
-              alt="Panneau En cours : la liste des sons qui jouent, chacun avec son curseur de volume.">
+              alt="Panneau En cours&nbsp;: la liste des sons qui jouent, chacun avec son curseur de volume.">
             <figcaption>Le panneau En cours règle le volume de chaque son.</figcaption>
           </figure></li>
           <li><figure>
             <img src="images/screen-5.png" width="1078" height="2338" loading="lazy"
               alt="Une page personnalisée nommée Soir d'orage, avec les cartes Feu de camp et Grillons.">
-            <figcaption>Vos pages rassemblent les cartes d'une scène.</figcaption>
+            <figcaption>Une page par histoire, avec seulement les sons qu'il lui faut.</figcaption>
           </figure></li>
           <li><figure>
             <img src="images/screen-6.png" width="1078" height="2338" loading="lazy"
@@ -81,8 +130,9 @@
 
     <section class="band" aria-labelledby="t-fonctions">
       <div class="wrap">
-        <h2 id="t-fonctions">Ce que fait l'appli</h2>
-        <p class="intro">Tout est pensé pour se manier d'une main, en pleine lecture ou en pleine partie.</p>
+        <h2 id="t-fonctions">Et aussi</h2>
+        <p class="intro">Les cartes se manient aussi à la main, d'une seule main, pour poser une ambiance de fond
+          ou mener une partie de jeu de rôle.</p>
         <ul class="features">
           <li>
             <h3>Une carte, un son</h3>
@@ -97,17 +147,13 @@
             <p>Appui long, puis glissez vers le haut ou le bas. Le niveau est mémorisé.</p>
           </li>
           <li>
-            <h3>Mode vocal</h3>
-            <p>Pendant que vous lisez, l'appli reconnaît les mots-clés de la page et lance les sons quelques secondes.
-              La reconnaissance se fait sur le téléphone, hors ligne.</p>
-          </li>
-          <li>
             <h3>Vos pages et vos scènes</h3>
             <p>Rassemblez vos cartes favorites sur une page, ou enregistrez un mix complet en une seule carte.</p>
           </li>
           <li>
             <h3>Écran éteint</h3>
-            <p>La lecture continue en arrière-plan, avec les commandes sur l'écran verrouillé et au casque.</p>
+            <p>La lecture et l'écoute continuent en arrière-plan, avec les commandes sur l'écran verrouillé et au
+              casque.</p>
           </li>
           <li>
             <h3>36 sons fournis</h3>
@@ -115,7 +161,8 @@
           </li>
           <li>
             <h3>Packs de sons</h3>
-            <p>D'autres sons s'ajoutent en fichiers ZIP importés depuis le téléphone. Le format est ouvert.</p>
+            <p>D'autres sons, avec leurs mots-clés, s'ajoutent en fichiers ZIP importés depuis le téléphone. Le
+              format est ouvert.</p>
           </li>
           <li>
             <h3>Accessible</h3>
@@ -130,9 +177,9 @@
         <div>
           <h2 id="t-vie-privee">Rien ne quitte le téléphone</h2>
           <ul>
-            <li>Aucun compte, aucune publicité, aucune mesure d'audience.</li>
-            <li>L'appli ne demande pas l'accès à Internet.</li>
-            <li>Le micro ne sert qu'au mode vocal, quand vous l'allumez. Aucun son n'est enregistré.</li>
+            <li>Le micro ne sert qu'au mode vocal, quand vous l'allumez, et la reconnaissance se fait hors ligne.</li>
+            <li>Aucun son n'est enregistré, conservé ou envoyé.</li>
+            <li>L'appli ne demande pas l'accès à Internet&nbsp;: aucun compte, aucune publicité, aucune mesure d'audience.</li>
           </ul>
           <p><a href="https://github.com/MrLouix/Sonorama/blob/main/PRIVACY.md">Lire la politique de confidentialité</a></p>
         </div>
@@ -141,7 +188,7 @@
           <ul>
             <li>Le code est publié sous licence GNU GPL 3.0.</li>
             <li>Les sons du pack de base sont libres de droits, avec leur auteur et leur licence.</li>
-            <li>Le format des packs est documenté : chacun peut créer et partager les siens.</li>
+            <li>Le format des packs est documenté&nbsp;: chacun peut créer et partager les siens.</li>
           </ul>
           <p><a href="https://github.com/MrLouix/Sonorama/blob/main/docs/format-pack.md">Créer un pack de sons</a></p>
         </div>
