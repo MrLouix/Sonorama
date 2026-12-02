@@ -7,6 +7,8 @@ on:
     paths:
       - site/**
       - fastlane/metadata/android/fr-FR/images/**
+      - PRIVACY.md
+      - tools/build_privacy.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -36,6 +38,12 @@ jobs:
           for n in 2 3 4 5 6; do
             cp "fastlane/metadata/android/fr-FR/images/phoneScreenshots/$n.png" "_site/images/screen-$n.png"
           done
+
+      # PRIVACY.md reste la seule source : publié en /privacy/ et /en/privacy/, l'URL donnée à la Play Console.
+      - name: Politique de confidentialité
+        run: |
+          pip install --quiet markdown
+          python3 tools/build_privacy.py _site
 
       # Le site n'est publié qu'ici : l'artefact ne sert qu'au déploiement, gardé 1 jour.
       - uses: actions/upload-pages-artifact@v5
