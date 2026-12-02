@@ -17,7 +17,10 @@ val keystore = Properties().apply { if (keystoreFile.isFile) keystoreFile.inputS
 
 android {
     namespace = "io.github.mrlouix.sonorama"
-    compileSdk = 37
+    // Compose 1.13 exige l'API 37.1 ; targetSdk reste 37.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "io.github.mrlouix.sonorama"

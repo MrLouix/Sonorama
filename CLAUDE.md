@@ -15,7 +15,7 @@ Le dépôt est public : ses artefacts ne comptent pas dans ce quota aujourd'hui.
 
 ## Commandes
 
-Prérequis : JDK 21 et SDK Android (plateforme 37).
+Prérequis : JDK 21 et SDK Android (plateforme 37.1).
 
 ```bash
 ./gradlew lintDebug testDebugUnitTest   # ce que lance la CI, avec assembleDebug
