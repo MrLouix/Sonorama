@@ -17,8 +17,9 @@ Le Play Store reçoit un AAB signé par une clé d'envoi ; Google garde la clé 
    Sans `keystore.properties`, `bundleRelease` reste non signé, ce qu'attend F-Droid. Aucun APK signé n'est
    publié : avec Play App Signing, il entrerait en conflit avec la version du Store.
 5. Envoyer l'AAB dans la Play Console (le premier envoi se fait toujours à la main), puis publier la Release.
-6. Dans la Play Console : politique de confidentialité = l'adresse de [PRIVACY.md](../PRIVACY.md) sur GitHub ;
-   sécurité des données = aucune donnée collectée ; services de premier plan à déclarer : lecture média et micro.
+6. Dans la Play Console : politique de confidentialité = https://mrlouix.github.io/Sonorama/privacy/ (générée
+   depuis [PRIVACY.md](../PRIVACY.md) par `tools/build_privacy.py`) ; sécurité des données = aucune donnée
+   collectée ; services de premier plan à déclarer : lecture média et micro.
 
 La fiche réutilise `fastlane/metadata/android`, contrôlée par `tools/check_fastlane.sh` (aussi lancé par la CI).
 Le changelog d'une version porte le `versionCode` de l'AAB, soit `versionCode × 10` (`changelogs/10.txt` pour la
