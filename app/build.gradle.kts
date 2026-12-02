@@ -180,6 +180,20 @@ androidComponents {
             output.versionCode.set((android.defaultConfig.versionCode ?: 1) * 10 + code)
         }
     }
+
+    // Version effective de l'AAB (« versionName versionCode »), lue par le workflow de release.
+    // À lancer avec bundleRelease : c'est lui qui coupe le découpage par processeur et laisse une sortie sans filtre.
+    onVariants(selector().withBuildType("release")) { variant ->
+        val main = variant.outputs.firstOrNull { it.filters.isEmpty() } ?: return@onVariants
+        val versionName = main.versionName
+        val versionCode = main.versionCode
+        val out = layout.buildDirectory.file("release-version.txt")
+        tasks.register("writeReleaseVersion") {
+            outputs.file(out)
+            outputs.upToDateWhen { false }
+            doLast { out.get().asFile.writeText("${versionName.orNull} ${versionCode.orNull}\n") }
+        }
+    }
 }
 
 ksp {

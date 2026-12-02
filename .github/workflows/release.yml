@@ -1,0 +1,70 @@
+name: Release
+
+# Vérifie qu'une version taguée vX.Y.Z est publiable et prépare sa Release en brouillon.
+# L'AAB signé n'est pas fabriqué ici : tools/release.sh le fait sur la machine du propriétaire,
+# qui seule détient la clé d'envoi, puis le joint à ce brouillon.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # création de la Release en brouillon
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Fiche fastlane
+        run: bash tools/check_fastlane.sh
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.gradle/caches/sonorama-vosk
+          key: vosk-model-small-fr-0.22
+
+      # Mêmes contrôles que la CI, plus l'AAB non signé et sa version effective (bundleRelease coupe le découpage par ABI).
+      - name: Lint, tests et AAB non signé
+        run: ./gradlew lintDebug testDebugUnitTest bundleRelease writeReleaseVersion
+
+      - name: Tag, version et changelogs cohérents
+        run: |
+          read -r name code < app/build/release-version.txt
+          echo "versionName $name, versionCode de l'AAB $code"
+          [ "$GITHUB_REF_NAME" = "v$name" ] || { echo "::error::le tag $GITHUB_REF_NAME ne correspond pas à versionName $name"; exit 1; }
+          for dir in fastlane/metadata/android/*/; do
+            [ -f "${dir}changelogs/$code.txt" ] || { echo "::error::${dir}changelogs/$code.txt manquant"; exit 1; }
+          done
+          echo "CODE=$code" >> "$GITHUB_ENV"
+
+      # Pas d'artefact : rien de ce job n'est à télécharger, la Release porte les notes et recevra l'AAB signé.
+      - name: Release en brouillon
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          notes=$(mktemp)
+          for lang in fr-FR en-US; do
+            f="fastlane/metadata/android/$lang/changelogs/$CODE.txt"
+            if [ -f "$f" ]; then { echo "### $lang"; cat "$f"; echo; } >> "$notes"; fi
+          done
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Sonorama $GITHUB_REF_NAME" --notes-file "$notes"
