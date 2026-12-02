@@ -128,7 +128,7 @@ pourquoi elle est prête. Noter au fil de l'eau :
 
 ## 4. À chaque mise à jour
 
-Le circuit complet est dans le README (« Publier sur le Play Store ») :
+Le circuit complet est dans [publication.md](publication.md) :
 `versionCode` et `versionName`, changelog `changelogs/<versionCode × 10>.txt` en fr et en, fusion, tag `vX.Y.Z`,
 workflow Release, `tools/release.sh vX.Y.Z`, envoi de l'AAB dans la piste voulue.
 Relire la section 2 si une permission, une dépendance ou un service a changé : la Console exige de
