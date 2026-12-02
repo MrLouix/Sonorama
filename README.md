@@ -67,21 +67,10 @@ vérifie son empreinte et le garde en cache dans le dossier Gradle de l'utilisat
 Le pack de base se régénère avec `python3 tools/generate_base_pack.py` (Python 3.10+, numpy, ffmpeg) ; ses sons
 enregistrés ou générés, avec `python3 tools/prepare_recordings.py`, à partir des sources déposées dans `pack-sources/`.
 
-## Publier sur le Play Store
+## Publier
 
-Le Play Store reçoit un AAB signé par une clé d'envoi ; Google garde la clé de l'appli (Play App Signing).
-
-1. Créer la clé d'envoi sur sa machine (commande dans `keystore.properties.example`), puis copier ce fichier en
-   `keystore.properties` et le remplir. La clé, ses mots de passe et ce fichier restent hors du dépôt.
-2. Augmenter `versionCode` (et `versionName`) dans `app/build.gradle.kts` à chaque envoi.
-3. `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`, signé si
-   `keystore.properties` existe. Sans lui, la version reste non signée, ce qu'attend F-Droid.
-4. Dans la Play Console : politique de confidentialité = l'adresse de [PRIVACY.md](PRIVACY.md) sur GitHub ;
-   sécurité des données = aucune donnée collectée ; services de premier plan à déclarer : lecture média et micro.
-
-La fiche réutilise `fastlane/metadata/android`. Il lui manque encore la bannière
-(`images/featureGraphic.png`, 1024 × 500, sans transparence) et des captures en anglais. Un
-compte personnel récent doit d'abord faire tourner un test fermé : 12 testeurs pendant 14 jours d'affilée.
+La publication sur le Play Store (clé d'envoi, fiche) est décrite dans
+[docs/publication.md](docs/publication.md). F-Droid compile directement depuis les sources.
 
 ## Organisation du dépôt
 
@@ -101,7 +90,7 @@ compte personnel récent doit d'abord faire tourner un test fermé : 12 testeurs
 | `tools/check_pack.py` | Vérification d'un dossier de pack avant publication, et fabrication du ZIP |
 | `tools/generate_ambience.py` | Génération d'extraits d'ambiance par IA (Stable Audio Open, en local) |
 | `.claude/skills/` | Skills Claude Code : constituer un pack, générer des sons par IA |
-| `docs/` | [Spécification](docs/specification.md), [plan de codage](docs/plan-de-codage.md), [format des packs](docs/format-pack.md) |
+| `docs/` | [Spécification](docs/specification.md), [plan de codage](docs/plan-de-codage.md), [format des packs](docs/format-pack.md), [publication](docs/publication.md) |
 | `fastlane/metadata` | Fiche de l'appli pour F-Droid et le Play Store |
 | `site/` | Page de présentation, publiée sur GitHub Pages par `.github/workflows/pages.yml` (images reprises de la fiche) |
 
