@@ -90,7 +90,7 @@ La publication sur le Play Store (clé d'envoi, fiche) est décrite dans
 | `tools/check_pack.py` | Vérification d'un dossier de pack avant publication, et fabrication du ZIP |
 | `tools/generate_ambience.py` | Génération d'extraits d'ambiance par IA (Stable Audio Open, en local) |
 | `.claude/skills/` | Skills Claude Code : constituer un pack, générer des sons par IA |
-| `docs/` | [Spécification](docs/specification.md), [plan de codage](docs/plan-de-codage.md), [format des packs](docs/format-pack.md), [publication](docs/publication.md) |
+| `docs/` | [Spécification](docs/specification.md), [plan de codage](docs/plan-de-codage.md), [format des packs](docs/format-pack.md), [publication](docs/publication.md), [fiche Play Console](docs/play-console.md) |
 | `fastlane/metadata` | Fiche de l'appli pour F-Droid et le Play Store |
 | `site/` | Page de présentation, publiée sur GitHub Pages par `.github/workflows/pages.yml` (images reprises de la fiche) |
 
