@@ -22,6 +22,10 @@ jobs:
         with:
           persist-credentials: false
 
+      # Limites de la Play Console (textes, icône, bannière, captures) : échoue vite, avant la compilation.
+      - name: Fiche fastlane
+        run: bash tools/check_fastlane.sh
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
