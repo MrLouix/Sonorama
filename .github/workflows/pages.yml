@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - site/**
+      - PRIVACY.md
+      - tools/build_privacy_page.py
       - fastlane/metadata/android/fr-FR/images/**
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -36,6 +38,12 @@ jobs:
           for n in 2 3 4 5 6; do
             cp "fastlane/metadata/android/fr-FR/images/phoneScreenshots/$n.png" "_site/images/screen-$n.png"
           done
+
+      # La politique de confidentialité (URL déclarée dans la Play Console) est générée depuis PRIVACY.md.
+      - name: Page de confidentialité
+        run: |
+          python3 -m pip install markdown
+          python3 tools/build_privacy_page.py _site/privacy
 
       # Le site n'est publié qu'ici : l'artefact ne sert qu'au déploiement, gardé 1 jour.
       - uses: actions/upload-pages-artifact@v5
