@@ -26,7 +26,7 @@ android {
         applicationId = "io.github.mrlouix.sonorama"
         minSdk = 26
         targetSdk = 37
-        // La CI de publication fournit -PversionCode=<numéro d'exécution> et -PversionName=<tag> ; en local, valeurs par défaut.
+        // La CI de publication fournit -PversionCode=<numéro d'exécution + 1> et -PversionName=<tag> ; en local, valeurs par défaut.
         versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
         versionName = (findProperty("versionName") as String?) ?: "0.1.0"
         androidResources.localeFilters += listOf("fr", "en")
