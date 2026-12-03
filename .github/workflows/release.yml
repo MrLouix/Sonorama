@@ -59,11 +59,12 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
 
-      # versionCode = numéro d'exécution du workflow : il augmente à chaque tag, comme l'exige le Play Store.
+      # versionCode = numéro d'exécution + 1 : il augmente à chaque tag, comme l'exige le Play Store. Le décalage évite
+      # le code 1 déjà publié (code effectif 10 sur Play, soit versionCode × 10 : voir docs/publication.md).
       - name: Tests et AAB
         env:
           TAG: ${{ github.ref_name }}
-        run: ./gradlew testDebugUnitTest bundleRelease -PversionCode=${{ github.run_number }} -PversionName="${TAG#v}"
+        run: ./gradlew testDebugUnitTest bundleRelease -PversionCode=$(( ${{ github.run_number }} + 1 )) -PversionName="${TAG#v}"
 
       # L'AAB part directement sur Play : pas d'artefact GitHub (quota de stockage Actions).
       - name: Envoi sur la piste internal
