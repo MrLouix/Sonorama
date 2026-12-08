@@ -1,6 +1,8 @@
-name: Publication Play Store
+name: Release
 
-# Un tag vX.Y.Z envoie l'AAB signé sur la piste « internal » du Play Store.
+# Un tag vX.Y.Z vérifie que la version est publiable et prépare sa Release GitHub en brouillon.
+# L'AAB signé est fabriqué et envoyé sur le Play Store en local par tools/release.sh :
+# la clé d'envoi et le compte de service ne quittent pas la machine du mainteneur.
 on:
   push:
     tags: ["v*"]
@@ -9,27 +11,30 @@ permissions:
   contents: read
 
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    # Environnement GitHub « play-store » : y régler les relecteurs obligatoires (approbation avant l'envoi)
-    # et y déplacer les secrets.
-    environment: play-store
+    timeout-minutes: 30
+    permissions:
+      contents: write   # création de la Release en brouillon
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # Refuse un tag posé sur un commit qui n'est pas dans main.
       - name: Le tag est sur main
         run: |
-          git fetch origin main
+          git fetch --no-tags origin main
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
             || { echo "::error::Le tag $GITHUB_REF_NAME n'est pas sur main : publication refusée."; exit 1; }
+
+      - name: Fiche fastlane
+        run: bash tools/check_fastlane.sh
 
       - uses: actions/setup-java@v6
         with:
@@ -37,46 +42,37 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
 
       - uses: actions/cache@v6
         with:
           path: ~/.gradle/caches/sonorama-vosk
           key: vosk-model-small-fr-0.22
 
-      # Clé d'envoi : secrets du dépôt, jamais écrits dans le dépôt. Le fichier vit dans le dossier temporaire du runner.
-      - name: Clé de signature
-        env:
-          KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+      # AAB non signé : il prouve que la version se fabrique. Aucun artefact envoyé (quota de stockage Actions).
+      - name: Lint, tests et AAB non signé
+        run: ./gradlew lintRelease testReleaseUnitTest bundleRelease writeReleaseVersion
+
+      - name: Tag, version et changelogs cohérents
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          {
-            echo "storeFile=$RUNNER_TEMP/upload.jks"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
-          } > keystore.properties
+          read -r name code < app/build/release-version.txt
+          [ "$GITHUB_REF_NAME" = "v$name" ] \
+            || { echo "::error::tag $GITHUB_REF_NAME ≠ versionName $name (app/build.gradle.kts)"; exit 1; }
+          for dir in fastlane/metadata/android/*/; do
+            [ -f "${dir}changelogs/$code.txt" ] || { echo "::error::${dir}changelogs/$code.txt manquant"; exit 1; }
+          done
+          echo "CODE=$code" >> "$GITHUB_ENV"
 
-      # versionCode = numéro d'exécution + 1 : il augmente à chaque tag, comme l'exige le Play Store. Le décalage évite
-      # le code 1 déjà publié (code effectif 10 sur Play, soit versionCode × 10 : voir docs/publication.md).
-      - name: Tests et AAB
+      - name: Release en brouillon
         env:
-          TAG: ${{ github.ref_name }}
-        run: ./gradlew testDebugUnitTest bundleRelease -PversionCode=$(( ${{ github.run_number }} + 1 )) -PversionName="${TAG#v}"
-
-      # L'AAB part directement sur Play : pas d'artefact GitHub (quota de stockage Actions).
-      - name: Envoi sur la piste internal
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: io.github.mrlouix.sonorama
-          releaseFiles: app/build/outputs/bundle/release/*.aab
-          mappingFile: app/build/outputs/mapping/release/mapping.txt
-          track: internal
-          status: completed
-
-      - name: Nettoyage de la clé
-        if: always()
-        run: rm -f "$RUNNER_TEMP/upload.jks" keystore.properties
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          notes=$(mktemp)
+          for lang in fr-FR en-US; do
+            f="fastlane/metadata/android/$lang/changelogs/$CODE.txt"
+            [ -f "$f" ] && { echo "### $lang"; cat "$f"; echo; } >> "$notes"
+          done
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file "$notes"

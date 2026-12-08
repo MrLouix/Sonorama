@@ -32,3 +32,6 @@ tools/build/
 
 # Sources des packs de sons (Freesound, projet audio), non versionnées
 /pack-sources/
+
+# Compte de service Google Play (JSON), chemin donné par playServiceAccount dans keystore.properties
+play-service-account*.json

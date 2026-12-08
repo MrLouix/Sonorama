@@ -130,6 +130,6 @@ pourquoi elle est prête. Noter au fil de l'eau :
 
 Le circuit complet est dans [publication.md](publication.md) :
 `versionCode` et `versionName`, changelog `changelogs/<versionCode × 10>.txt` en fr et en, fusion, tag `vX.Y.Z`,
-workflow Release, `tools/release.sh vX.Y.Z`, envoi de l'AAB dans la piste voulue.
+workflow Release, puis `tools/release.sh vX.Y.Z [piste]`, qui signe l'AAB et l'envoie sur la piste.
 Relire la section 2 si une permission, une dépendance ou un service a changé : la Console exige de
 mettre à jour les déclarations avant d'accepter la version.
