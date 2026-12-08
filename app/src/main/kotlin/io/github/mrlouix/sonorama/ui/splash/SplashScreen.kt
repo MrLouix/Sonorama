@@ -188,6 +188,11 @@ private val moonPath: Path = parse(
 private fun parse(data: String): Path = PathParser().parsePathString(data).toPath()
 
 private const val VIEWPORT = 108f
+
+/** Étendue du dessin dans le cadre de l'icône : des collines (x) et du haut du halo au bas des collines (y). */
+private const val LOGO_WIDTH = 51.2f
+private const val LOGO_HEIGHT = 44f
+private val LOGO_CENTER = Offset(54.2f, 49.8f)
 private val GlowCenter = Offset(53.95f, 42.28f)
 private const val GLOW_RADIUS = 14.51f
 
@@ -220,18 +225,18 @@ private fun DrawScope.drawSunrise(t: Float) {
         drawCircle(Color.White, radius = radius * density, center = Offset(x * size.width, y * size.height), alpha = 0.7f * (1f - sun))
     }
 
-    // Le logo occupe toute la largeur (ou les trois quarts de la hauteur en paysage),
-    // son contenu centré vers 35 % de la hauteur pour laisser la place au bouton et au conseil.
-    val box = minOf(size.width, size.height * 0.75f)
-    val ratio = box / VIEWPORT
-    val left = (size.width - box) / 2f
-    val top = size.height * 0.35f - 54f * ratio
+    // Le dessin du logo (collines, onde et halo) occupe 80 % de la largeur, ou 38 % de la hauteur en paysage,
+    // centré vers 35 % de la hauteur pour laisser la place au bouton et au conseil.
+    val ratio = minOf(size.width * 0.8f / LOGO_WIDTH, size.height * 0.38f / LOGO_HEIGHT)
+    val left = size.width / 2f - LOGO_CENTER.x * ratio
+    val top = size.height * 0.35f - LOGO_CENTER.y * ratio
+    val box = VIEWPORT * ratio
     val sunCenter = GlowCenter + Offset(0f, (1f - sun) * SUN_DROP)
 
     // Lueur chaude de l'aube autour du soleil, sur tout l'écran.
     if (sun > 0f) {
         val center = Offset(left + sunCenter.x * ratio, top + sunCenter.y * ratio)
-        val radius = box * 0.7f
+        val radius = box * 0.42f
         drawCircle(
             Brush.radialGradient(listOf(DawnGlow.copy(alpha = 0.35f * sun), Color.Transparent), center, radius),
             radius = radius,
