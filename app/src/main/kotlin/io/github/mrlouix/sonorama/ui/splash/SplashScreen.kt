@@ -195,10 +195,10 @@ private const val GLOW_RADIUS = 14.51f
 private const val HORIZON = 71.76f
 
 /** Descente de la lune, assez pour qu'elle soit entièrement cachée par les collines. */
-private const val MOON_DROP = 27f
+private const val MOON_DROP = 29f
 
 /** Le soleil part de ce décalage sous sa place finale. */
-private const val SUN_DROP = 30f
+private const val SUN_DROP = 32f
 private const val SUN_RADIUS = 7.5f
 
 /** Étoiles de la nuit, en fractions de l'écran ; fixes d'un lancement à l'autre. */
