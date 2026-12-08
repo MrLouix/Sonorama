@@ -2,12 +2,13 @@ package io.github.mrlouix.sonorama.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.mrlouix.sonorama.audio.FadeSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -63,10 +64,16 @@ data class Settings(
     }
 }
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("settings")
-
+/**
+ * Une seule instance par appli, dans [io.github.mrlouix.sonorama.AppContainer] : DataStore refuse deux magasins
+ * ouverts sur le même fichier. Pas de délégué `preferencesDataStore`, global au processus : Robolectric garde le
+ * processus d'un test à l'autre, et le dernier mix d'un test revenait au lancement du suivant.
+ */
 class SettingsStore(context: Context) {
-    private val store = context.applicationContext.dataStore
+    // Même fichier que l'ancien délégué preferencesDataStore("settings") : les réglages installés sont gardés.
+    private val store: DataStore<Preferences> = PreferenceDataStoreFactory.create {
+        context.applicationContext.preferencesDataStoreFile("settings")
+    }
 
     val settings: Flow<Settings> = store.data.map(::read)
 

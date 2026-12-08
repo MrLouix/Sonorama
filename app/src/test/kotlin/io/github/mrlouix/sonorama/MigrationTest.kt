@@ -7,7 +7,6 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import io.github.mrlouix.sonorama.data.db.AppDatabase
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -73,7 +72,7 @@ class MigrationTest {
             assertEquals(3, pack.version)
             assertNull(pack.signerKey)
             assertNull(pack.archiveSha256)
-            assertEquals(42, runBlocking { dao.cards().first() }.single().volume)
+            assertEquals(42, runBlocking { dao.cards() }.single().volume)
         } finally {
             database.close()
             context.deleteDatabase(name)
@@ -99,8 +98,8 @@ class MigrationTest {
             .build()
         try {
             val dao = database.libraryDao()
-            assertEquals("", runBlocking { dao.sounds().first() }.single().keywords)
-            val card = runBlocking { dao.cards().first() }.single()
+            assertEquals("", runBlocking { dao.sounds() }.single().keywords)
+            val card = runBlocking { dao.cards() }.single()
             assertNull(card.keywords)
             assertEquals(42, card.volume)
         } finally {

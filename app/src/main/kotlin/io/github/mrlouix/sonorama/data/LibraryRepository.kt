@@ -19,9 +19,13 @@ import io.github.mrlouix.sonorama.data.pack.PackManifest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.util.UUID
+
+/** Tables lues par [LibraryRepository.library] : en ajouter une ici si la bibliothèque la lit. */
+private val LIBRARY_TABLES = arrayOf("packs", "sounds", "cards", "card_sounds", "pages", "page_cards")
 
 /** Source unique de la bibliothèque : packs, sons, cartes et pages. */
 class LibraryRepository(private val db: AppDatabase, scope: CoroutineScope) {
@@ -35,9 +39,20 @@ class LibraryRepository(private val db: AppDatabase, scope: CoroutineScope) {
         val pages: List<PageEntity>,
     )
 
+    /**
+     * Toute la bibliothèque, relue dans une seule transaction après chaque modification d'une de ses tables.
+     * Un flux par table, combinés, laissait passer des états à moitié à jour (page sans ses cartes, carte
+     * sans ses sons) : un appui sur une carte était perdu, et le moteur pouvait couper une carte en lecture.
+     */
     val library: StateFlow<Library> =
-        combine(dao.packs(), dao.sounds(), dao.cards(), dao.cardSounds(), dao.pages(), ::Tables)
-            .combine(dao.pageCards()) { tables, pageCards -> buildLibrary(tables, pageCards) }
+        db.invalidationTracker.createFlow(*LIBRARY_TABLES)
+            .conflate()
+            .map {
+                val (tables, pageCards) = db.withTransaction {
+                    Tables(dao.packs(), dao.sounds(), dao.cards(), dao.cardSounds(), dao.pages()) to dao.pageCards()
+                }
+                buildLibrary(tables, pageCards)
+            }
             .stateIn(scope, SharingStarted.Eagerly, Library())
 
     /** Ce que le moteur doit savoir pour jouer une carte ; null si elle est injouable. */

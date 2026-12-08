@@ -5,28 +5,27 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface LibraryDao {
-    // ------------------------------------------------------------------ flux
+    // ------------------------------------------- lecture complète (voir LibraryRepository.library)
     @Query("SELECT * FROM packs ORDER BY builtIn DESC, nameFr")
-    fun packs(): Flow<List<PackEntity>>
+    suspend fun packs(): List<PackEntity>
 
     @Query("SELECT * FROM sounds ORDER BY packId, position")
-    fun sounds(): Flow<List<SoundEntity>>
+    suspend fun sounds(): List<SoundEntity>
 
     @Query("SELECT * FROM cards ORDER BY createdAt, id")
-    fun cards(): Flow<List<CardEntity>>
+    suspend fun cards(): List<CardEntity>
 
     @Query("SELECT * FROM card_sounds ORDER BY cardId, position")
-    fun cardSounds(): Flow<List<CardSoundEntity>>
+    suspend fun cardSounds(): List<CardSoundEntity>
 
     @Query("SELECT * FROM pages ORDER BY position, id")
-    fun pages(): Flow<List<PageEntity>>
+    suspend fun pages(): List<PageEntity>
 
     @Query("SELECT * FROM page_cards ORDER BY pageId, position")
-    fun pageCards(): Flow<List<PageCardEntity>>
+    suspend fun pageCards(): List<PageCardEntity>
 
     // ----------------------------------------------------------------- packs
     @Query("SELECT * FROM packs WHERE id = :id")
