@@ -26,9 +26,10 @@ android {
         applicationId = "io.github.mrlouix.sonorama"
         minSdk = 26
         targetSdk = 37
-        // La CI de publication fournit -PversionCode=<numéro d'exécution + 1> et -PversionName=<tag> ; en local, valeurs par défaut.
-        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = (findProperty("versionName") as String?) ?: "0.1.0"
+        // Seule source de vérité de la version (lue aussi par F-Droid) : à augmenter avant chaque tag vX.Y.Z.
+        // Le code effectif est versionCode × 10 (voir onVariants plus bas) ; le changelog fastlane porte ce code.
+        versionCode = 1
+        versionName = "0.1.0"
         androidResources.localeFilters += listOf("fr", "en")
     }
 
@@ -182,6 +183,19 @@ androidComponents {
             }?.identifier
             val code = abiCodes[abi] ?: 0
             output.versionCode.set((android.defaultConfig.versionCode ?: 1) * 10 + code)
+        }
+        // Version effective de l'AAB, pour le workflow Release et tools/release.sh. À lancer dans la même commande
+        // que bundleRelease : le découpage par processeur dépend des tâches demandées.
+        if (variant.buildType == "release") {
+            val main = variant.outputs.firstOrNull { it.filters.isEmpty() } ?: return@onVariants
+            val name = main.versionName
+            val versionCode = main.versionCode
+            val out = layout.buildDirectory.file("release-version.txt")
+            tasks.register("writeReleaseVersion") {
+                outputs.file(out)
+                outputs.upToDateWhen { false }
+                doLast { out.get().asFile.writeText("${name.orNull} ${versionCode.orNull}\n") }
+            }
         }
     }
 }
