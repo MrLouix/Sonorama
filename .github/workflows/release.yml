@@ -50,9 +50,10 @@ jobs:
           path: ~/.gradle/caches/sonorama-vosk
           key: vosk-model-small-fr-0.22
 
+      # Les tests unitaires n'existent qu'en debug (variante de test par défaut de l'AGP).
       # AAB non signé : il prouve que la version se fabrique. Aucun artefact envoyé (quota de stockage Actions).
       - name: Lint, tests et AAB non signé
-        run: ./gradlew lintRelease testReleaseUnitTest bundleRelease writeReleaseVersion
+        run: ./gradlew lintRelease testDebugUnitTest bundleRelease writeReleaseVersion
 
       - name: Tag, version et changelogs cohérents
         run: |
