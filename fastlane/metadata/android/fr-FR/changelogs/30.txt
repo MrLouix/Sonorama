@@ -1,0 +1,1 @@
+Sur l'écran de chargement, la lune se couche et le soleil se lève désormais en suivant une courbe. Correction : pendant une mise à jour de la bibliothèque, un appui pouvait être perdu ou un son en lecture s'arrêter.

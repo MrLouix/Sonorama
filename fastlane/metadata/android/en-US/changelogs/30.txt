@@ -1,0 +1,1 @@
+On the loading screen, the moon now sets and the sun rises along a curve. Fix: while the library was updating, a tap could be lost or a playing sound could stop.
