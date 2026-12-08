@@ -37,10 +37,14 @@ class SplashScreenTest {
 
         rule.mainClock.advanceTimeBy(200)
         capture("chargement-1-nuit")
-        rule.mainClock.advanceTimeBy(SPLASH_ANIMATION_MS * 45L / 100)
-        capture("chargement-2-lune-couchee")
-        rule.mainClock.advanceTimeBy(SPLASH_ANIMATION_MS * 60L / 100)
-        capture("chargement-3-aube")
+        rule.mainClock.advanceTimeBy(SPLASH_ANIMATION_MS * 21L / 100)
+        capture("chargement-2-lune-couchant")
+        rule.mainClock.advanceTimeBy(SPLASH_ANIMATION_MS * 24L / 100)
+        capture("chargement-3-lune-couchee")
+        rule.mainClock.advanceTimeBy(SPLASH_ANIMATION_MS * 20L / 100)
+        capture("chargement-4-soleil-levant")
+        rule.mainClock.advanceTimeBy(SPLASH_ANIMATION_MS * 40L / 100)
+        capture("chargement-5-aube")
 
         rule.onNodeWithText("Astuce").assertExists()
         rule.onNodeWithText("Passer").assertExists()
@@ -58,7 +62,7 @@ class SplashScreenTest {
 
         rule.onNodeWithText("Passer").performClick()
         rule.onNodeWithContentDescription("Chargement").assertExists()
-        capture("chargement-4-passer")
+        capture("chargement-6-passer")
         assertFalse(finished)
 
         ready = true

@@ -54,6 +54,9 @@ import io.github.mrlouix.sonorama.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 /** Durée du coucher de lune et du lever de soleil. */
@@ -199,12 +202,26 @@ private const val GLOW_RADIUS = 14.51f
 /** Bas des collines : la lune et le soleil n'existent qu'au-dessus de cette ligne. */
 private const val HORIZON = 71.76f
 
-/** Descente de la lune, assez pour qu'elle soit entièrement cachée par les collines. */
+/**
+ * La lune se couche sur un quart d'ellipse vers la droite : elle glisse d'abord de côté, puis plonge.
+ * Sa descente suffit à la cacher entièrement derrière les collines.
+ */
+private const val MOON_ARC_X = 16f
 private const val MOON_DROP = 29f
 
-/** Le soleil part de ce décalage sous sa place finale. */
-private const val SUN_DROP = 32f
+/**
+ * Le soleil se lève de l'autre côté, sur un quart d'ellipse plus étroit : il monte d'abord tout droit,
+ * puis s'incline vers sa place finale, qu'il atteint à l'horizontale. Il part de ce décalage.
+ */
+private const val SUN_ARC_X = 10f
+private const val SUN_DROP = 34f
 private const val SUN_RADIUS = 7.5f
+
+/** Décalage sur un quart d'ellipse de demi-axes [width] et [height] : nul à 0, ([width], [height]) à 1. */
+private fun arc(progress: Float, width: Float, height: Float): Offset {
+    val angle = progress * (PI.toFloat() / 2f)
+    return Offset(width * sin(angle), height * (1f - cos(angle)))
+}
 
 /** Étoiles de la nuit, en fractions de l'écran ; fixes d'un lancement à l'autre. */
 private val Stars: List<Triple<Float, Float, Float>> = Random(7).let { r ->
@@ -231,7 +248,9 @@ private fun DrawScope.drawSunrise(t: Float) {
     val left = size.width / 2f - LOGO_CENTER.x * ratio
     val top = size.height * 0.35f - LOGO_CENTER.y * ratio
     val box = VIEWPORT * ratio
-    val sunCenter = GlowCenter + Offset(0f, (1f - sun) * SUN_DROP)
+    val moonShift = arc(moon, MOON_ARC_X, MOON_DROP)
+    // Même ellipse parcourue à rebours et en miroir : de bas à gauche vers le centre.
+    val sunCenter = GlowCenter + arc(1f - sun, -SUN_ARC_X, SUN_DROP)
 
     // Lueur chaude de l'aube autour du soleil, sur tout l'écran.
     if (sun > 0f) {
@@ -248,13 +267,13 @@ private fun DrawScope.drawSunrise(t: Float) {
         translate(left, top)
         scale(ratio, ratio, pivot = Offset.Zero)
     }) {
-        // Halo de la lune (celui de l'icône), qui s'éteint à son coucher.
-        drawGlow(GlowCenter, GLOW_RADIUS, 0.45f * (1f - moon))
+        // Halo de la lune (celui de l'icône), qui la suit et s'éteint à son coucher.
+        drawGlow(GlowCenter + moonShift, GLOW_RADIUS, 0.45f * (1f - moon))
         // Halo du soleil, qui grandit en montant.
         drawGlow(sunCenter, GLOW_RADIUS * (1f + 0.5f * sun), 0.5f * sun)
 
         clipRect(left = 0f, top = 0f, right = VIEWPORT, bottom = HORIZON) {
-            translate(top = moon * MOON_DROP) { drawPath(moonPath, Sun) }
+            translate(left = moonShift.x, top = moonShift.y) { drawPath(moonPath, Sun) }
             if (sun > 0f) drawCircle(Sun, radius = SUN_RADIUS, center = sunCenter)
         }
         drawPath(hillsPath, Hills)
