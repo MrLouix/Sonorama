@@ -5,6 +5,12 @@ le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- La bibliothèque ne montre plus d'état à moitié à jour pendant l'import d'un pack ou l'enregistrement d'une
+  page : un appui sur une carte n'est plus perdu, et une carte en lecture n'est plus coupée.
+- Tests d'écran stables : chaque test repart de réglages vierges (le dernier mix d'un test revenait dans le suivant).
+
 ## [0.2.0] - 2026-12-08
 
 ### Ajouté
