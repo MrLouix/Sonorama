@@ -42,6 +42,14 @@ Une carte composée joue ses propres instances de sons : elle est indépendante 
 
 L'appli tient en un écran principal : des pages que l'on fait défiler horizontalement, une grille de cartes, une barre de commande fixe en bas.
 
+**Écran de chargement**
+
+- À chaque lancement de l'appli (pas à la rotation ni au changement de langue) : le logo en plein écran, sur fond bleu nuit ; la lune passe derrière l'horizon, puis le soleil se lève (3,4 s), et l'appli s'ouvre seule 0,8 s plus tard.
+- En bas, un conseil d'une ligne tiré au hasard, sur un usage avancé que la visite guidée ne montre pas (`splash_tips`). Les annonces des packs à venir sont dans une liste à part (`splash_tips_upcoming`), à vider à leur publication.
+- Au tiers inférieur de l'écran, « Passer » remplace le bouton par un cercle de chargement. L'écran se ferme dès que la bibliothèque est chargée, avec le cercle visible au moins 0,6 s et une attente de 2 s au plus.
+- L'écran principal se prépare dessous, caché aux lecteurs d'écran ; la visite guidée du premier lancement apparaît à la fermeture.
+- Android 12 et plus : l'écran de démarrage du système a le même fond que l'icône, pour un passage sans saut.
+
 **Pages**
 
 - Onglets en haut, balayage latéral pour passer d'une page à l'autre.
