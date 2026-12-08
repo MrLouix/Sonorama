@@ -7,6 +7,9 @@ le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Ajouté
 
+- Écran de chargement au lancement : animation du logo en plein écran (la lune se couche, le soleil se lève),
+  conseil d'utilisation tiré au hasard, bouton « Passer » qui affiche un cercle de chargement et ouvre l'appli
+  dès qu'elle est prête.
 - Réglage « Taille des cartes » (Normale, Compacte, Très compacte) : les deux dernières mettent quatre cartes par ligne
   au lieu de trois, pour en voir davantage à l'écran sur un téléphone.
 - Mode vocal : bouton micro dans la barre du bas ; les cartes de la page affichée dont un mot-clé est

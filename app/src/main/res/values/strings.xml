@@ -277,4 +277,49 @@
     <string name="tour_plan">In Plan mode, your taps prepare changes without playing anything. “Apply” starts them all together, with a crossfade.</string>
     <string name="tour_voice">Voice mode listens as you read. When it hears a keyword of a card on the page shown, it plays that card for a few seconds.</string>
     <string name="tour_keywords">Tap this button, then a card, to see and edit its keywords. You can take this tour again from the ⋮ menu.</string>
+    <!-- Écran de chargement -->
+    <string name="splash_skip">Skip</string>
+    <string name="splash_loading">Loading</string>
+    <string name="splash_tip_label">Tip</string>
+    <!-- Conseils tirés au hasard : usages avancés que la visite guidée ne montre pas. Une ligne chacun. -->
+    <string-array name="splash_tips">
+        <item>In “Now playing”, “Save this mix” turns it into a card you can recall.</item>
+        <item>Recalling a saved mix adds it to the sounds already playing.</item>
+        <item>A combined card plays several sounds at preset volumes.</item>
+        <item>Your combined cards and saved mixes are in “My cards”.</item>
+        <item>Build your own page with “Add a page”.</item>
+        <item>Duplicate a page to make a variant without starting over.</item>
+        <item>Export a page as a file to share it with another device.</item>
+        <item>Playing sounds keep going when you switch pages.</item>
+        <item>Up to 12 sounds can play at the same time.</item>
+        <item>Set how long sounds fade in and out in Settings.</item>
+        <item>The Plan mode crossfade length is also in Settings.</item>
+        <item>Want more cards on screen? Pick the “Compact” card size in Settings.</item>
+        <item>A card started by voice stops on its own: tap it to keep it playing.</item>
+        <item>Choose in Settings how long a sound started by voice plays.</item>
+        <item>Voice mode only listens for cards on the page shown.</item>
+        <item>A greyed-out keyword is unknown to the speech model: it will never be heard.</item>
+        <item>Write every form of a keyword: wolf, wolves.</item>
+        <item>Long keywords, or 2–3 word phrases, cause fewer false triggers.</item>
+        <item>“Pack keywords” restores a card\'s original keywords.</item>
+        <item>Voice mode: keep the phone close to you, and the sound on a distant speaker.</item>
+        <item>The story language can differ from the app language.</item>
+        <item>Voice mode turns itself off after 5 minutes without a keyword.</item>
+        <item>A deleted pack greys out its cards: import the ZIP again to get them back.</item>
+        <item>“Show fingerprint” checks where a pack comes from.</item>
+        <item>Import a sound pack (ZIP file) from “Packs” in the ⋮ menu.</item>
+        <item>Download a pack with your browser, then import it into Sonorama.</item>
+        <item>Sonorama looks for packs in your Downloads folder.</item>
+        <item>Once a pack is imported, you can delete its ZIP from Downloads.</item>
+        <item>Import a pack again to update it: your volumes and keywords are kept.</item>
+        <item>Sounds from an imported pack land on their theme page, created if needed.</item>
+        <item>New sounds can also go into your own pages and combined cards.</item>
+        <item>Sonorama never uses the Internet: you choose which packs to import.</item>
+        <item>“Sound licences” shows the author and licence of every sound.</item>
+    </string-array>
+    <!-- Annonces des packs à venir : vider cette liste (sans la supprimer) quand les packs sont publiés. -->
+    <string-array name="splash_tips_upcoming">
+        <item>New sound packs are coming soon to enrich your soundscapes.</item>
+        <item>Coming soon: free sound packs to download.</item>
+    </string-array>
 </resources>

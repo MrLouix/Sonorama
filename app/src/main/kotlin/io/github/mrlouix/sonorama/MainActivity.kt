@@ -11,12 +11,25 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -25,7 +38,12 @@ import io.github.mrlouix.sonorama.audio.PlaybackService
 import io.github.mrlouix.sonorama.data.ThemeMode
 import io.github.mrlouix.sonorama.ui.MainViewModel
 import io.github.mrlouix.sonorama.ui.SonoramaRoot
+import io.github.mrlouix.sonorama.ui.splash.SplashScreen
+import io.github.mrlouix.sonorama.ui.theme.SonoramaTheme
 import java.util.Locale
+
+/** Fondu de sortie de l'écran de chargement. */
+private const val SPLASH_FADE_MS = 400
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
@@ -58,9 +76,14 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            // Les icônes des barres système suivent le thème choisi dans l'appli, pas celui du système.
-            DisposableEffect(dark) {
-                val style = if (dark) {
+            // Écran de chargement au lancement seulement : ni à la rotation, ni au changement de langue.
+            var splash by rememberSaveable { mutableStateOf(true) }
+            val ready by viewModel.ready.collectAsStateWithLifecycle()
+            // Les icônes des barres système suivent le thème choisi dans l'appli, pas celui du système ;
+            // sur l'écran de chargement, toujours sombre, elles restent claires.
+            val darkBars = dark || splash
+            DisposableEffect(darkBars) {
+                val style = if (darkBars) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
                 } else {
                     SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -68,7 +91,19 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
-            SonoramaRoot(viewModel, onLanguageChanged = ::recreate)
+            Box(Modifier.fillMaxSize()) {
+                // L'appli se prépare sous l'écran de chargement, cachée aux lecteurs d'écran.
+                Box(if (splash) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
+                    SonoramaRoot(viewModel, onLanguageChanged = ::recreate)
+                }
+                // Sur l'écran de chargement, le retour quitte l'appli au lieu d'agir sur l'écran caché dessous.
+                BackHandler(enabled = splash) { finish() }
+                AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(SPLASH_FADE_MS))) {
+                    SonoramaTheme(theme) {
+                        SplashScreen(ready = ready, onFinished = { splash = false })
+                    }
+                }
+            }
         }
         askForNotificationsOnce()
     }

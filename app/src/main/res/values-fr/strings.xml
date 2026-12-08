@@ -281,4 +281,49 @@
     <string name="tour_plan">En mode Plan, vos appuis préparent des changements sans rien jouer. « Appliquer » les lance tous ensemble, en fondu.</string>
     <string name="tour_voice">Le mode vocal écoute votre lecture. Quand il entend un mot-clé d\'une carte de la page affichée, il la lance quelques secondes.</string>
     <string name="tour_keywords">Touchez ce bouton, puis une carte, pour voir et modifier ses mots-clés. Vous retrouverez cette visite dans le menu ⋮.</string>
+    <!-- Écran de chargement -->
+    <string name="splash_skip">Passer</string>
+    <string name="splash_loading">Chargement</string>
+    <string name="splash_tip_label">Astuce</string>
+    <!-- Conseils tirés au hasard : usages avancés que la visite guidée ne montre pas. Une ligne chacun. -->
+    <string-array name="splash_tips">
+        <item>Dans « En cours », « Enregistrer ce mix » en fait une carte à rappeler.</item>
+        <item>Rappeler un mix enregistré l\'ajoute aux sons déjà en cours.</item>
+        <item>Une carte composée joue plusieurs sons à des volumes réglés d\'avance.</item>
+        <item>Vos cartes composées et vos mix sont rangés dans « Mes cartes ».</item>
+        <item>Créez votre propre page avec « Ajouter une page ».</item>
+        <item>Dupliquez une page pour en faire une variante sans tout refaire.</item>
+        <item>Exportez une page en fichier pour la partager sur un autre appareil.</item>
+        <item>Les sons en cours continuent quand vous changez de page.</item>
+        <item>Jusqu\'à 12 sons peuvent jouer en même temps.</item>
+        <item>Réglez la durée des fondus d\'entrée et de sortie dans les Réglages.</item>
+        <item>La durée du fondu croisé du mode Plan se règle aussi dans les Réglages.</item>
+        <item>Envie de voir plus de cartes ? Choisissez la taille « Compacte » dans les Réglages.</item>
+        <item>Une carte lancée à la voix s\'arrête seule : touchez-la pour la garder.</item>
+        <item>Choisissez dans les Réglages combien de temps dure un son lancé à la voix.</item>
+        <item>Le mode vocal n\'écoute que les cartes de la page affichée.</item>
+        <item>Un mot-clé grisé est inconnu du modèle vocal : il ne sera jamais entendu.</item>
+        <item>Écrivez chaque forme d\'un mot-clé : loup, loups.</item>
+        <item>Les mots-clés longs ou de 2 ou 3 mots déclenchent moins de fausses alertes.</item>
+        <item>« Mots du pack » rend à une carte ses mots-clés d\'origine.</item>
+        <item>Mode vocal : gardez le téléphone près de vous, et le son sur une enceinte éloignée.</item>
+        <item>La langue de l\'histoire peut être différente de celle de l\'appli.</item>
+        <item>Le mode vocal s\'éteint seul après 5 minutes sans mot-clé.</item>
+        <item>Un pack supprimé grise ses cartes : réimportez le ZIP pour les retrouver.</item>
+        <item>« Afficher l\'empreinte » vérifie d\'où vient un pack.</item>
+        <item>Importez un pack de sons (fichier ZIP) depuis « Packs », dans le menu ⋮.</item>
+        <item>Téléchargez un pack avec votre navigateur, puis importez-le dans Sonorama.</item>
+        <item>Sonorama cherche les packs dans votre dossier Téléchargements.</item>
+        <item>Une fois le pack importé, vous pouvez supprimer son ZIP des Téléchargements.</item>
+        <item>Réimportez un pack pour le mettre à jour : vos volumes et mots-clés sont gardés.</item>
+        <item>Les sons d\'un pack importé arrivent sur leur page thématique, créée si besoin.</item>
+        <item>Les nouveaux sons peuvent aussi servir dans vos pages et cartes composées.</item>
+        <item>Sonorama n\'utilise jamais Internet : vous choisissez quels packs importer.</item>
+        <item>« Licences des sons » indique l\'auteur et la licence de chaque son.</item>
+    </string-array>
+    <!-- Annonces des packs à venir : vider cette liste (sans la supprimer) quand les packs sont publiés. -->
+    <string-array name="splash_tips_upcoming">
+        <item>De nouveaux packs de sons arrivent bientôt pour enrichir vos ambiances.</item>
+        <item>Bientôt : des packs de sons à télécharger gratuitement.</item>
+    </string-array>
 </resources>

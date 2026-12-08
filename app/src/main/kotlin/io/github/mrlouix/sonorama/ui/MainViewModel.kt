@@ -34,10 +34,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,6 +89,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val voice = container.voice
 
     val library: StateFlow<Library> = repository.library
+
+    /** Vrai dès que la bibliothèque est chargée et compte au moins une page : l'écran de chargement peut se fermer. */
+    val ready: StateFlow<Boolean> = library
+        .map { it.loaded && it.pages.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val mix: StateFlow<MixState> = engine.state
     val settings: StateFlow<Settings> = container.settings
     val importState: StateFlow<ImportState> = container.importer.state
