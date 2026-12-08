@@ -1,0 +1,1 @@
+Animated loading screen at launch: the moon sets, the sun rises, and a usage tip appears each time you open the app. The "Skip" button opens the app as soon as it is ready.

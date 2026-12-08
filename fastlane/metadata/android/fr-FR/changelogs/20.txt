@@ -1,0 +1,1 @@
+Écran de chargement animé au lancement : la lune se couche, le soleil se lève, et un conseil d'utilisation s'affiche à chaque ouverture. Le bouton « Passer » ouvre l'appli dès qu'elle est prête.
