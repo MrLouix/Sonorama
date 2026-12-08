@@ -28,8 +28,8 @@ android {
         targetSdk = 37
         // Seule source de vérité de la version (lue aussi par F-Droid) : à augmenter avant chaque tag vX.Y.Z.
         // Le code effectif est versionCode × 10 (voir onVariants plus bas) ; le changelog fastlane porte ce code.
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         androidResources.localeFilters += listOf("fr", "en")
     }
 
