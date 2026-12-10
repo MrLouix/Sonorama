@@ -1,0 +1,460 @@
+/*
+ * Socle commun des sites FamilyPlanner et Sonorama.
+ * Ce fichier est IDENTIQUE dans les deux dépôts (site/base.css) : toute modification se reporte dans les deux.
+ * Chaque site ne définit à part que ses couleurs et ses composants propres (site/theme.css).
+ *
+ * Variables attendues de theme.css : --hero-from, --hero-to, --accent, --on-accent,
+ * --bg, --card, --text, --muted, --line, --link.
+ */
+:root {
+  /* Quatre tailles pour toute la page, trois au plus par écran. */
+  --fs-display: clamp(2.25rem, 6vw, 3.5rem);
+  --fs-title: clamp(1.5rem, 3.4vw, 1.75rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+  --radius: 16px;
+  --section-gap: 72px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+.hero a:focus-visible {
+  outline-color: #fff;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.wrap {
+  width: min(1080px, 100% - 32px);
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 16px;
+  top: 16px;
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Bandeau d'accueil */
+
+.hero {
+  background: linear-gradient(120deg, var(--hero-from), var(--hero-to));
+  color: #fff;
+  padding-bottom: var(--section-gap);
+}
+
+.hero a {
+  color: #fff;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.hero .lang {
+  color: #e4ecf8;
+  font-size: var(--fs-small);
+}
+
+.hero-body {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: 48px;
+  padding-top: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: var(--fs-display);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hero p {
+  margin: 16px 0 0;
+  color: #e4ecf8;
+}
+
+.hero .lead {
+  font-size: 1.25rem;
+  max-width: 36ch;
+  color: #fff;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* Boutons : une seule forme, la couleur d'accent change d'un site à l'autre. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero .button {
+  color: var(--on-accent);
+}
+
+.button:hover {
+  filter: brightness(1.08);
+}
+
+.hero .button-secondary {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgb(255 255 255 / 70%);
+}
+
+.hero .status {
+  max-width: 54ch;
+  margin-top: 24px;
+  font-size: var(--fs-small);
+  color: #d3e0f2;
+}
+
+.phone {
+  width: 250px;
+  margin: 0;
+  justify-self: center;
+}
+
+.phone img {
+  display: block;
+  border: 6px solid rgb(255 255 255 / 16%);
+  border-radius: 28px;
+  box-shadow: 0 20px 48px rgb(0 0 0 / 35%);
+}
+
+/* Sections */
+
+main section {
+  padding-top: var(--section-gap);
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: var(--fs-title);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: var(--fs-body);
+}
+
+.intro {
+  max-width: 62ch;
+  margin: 0 0 32px;
+  color: var(--muted);
+}
+
+/* Liste de points sous le point fort */
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 32px;
+  margin: 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.facts li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.facts li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.65em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Captures */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery figure {
+  margin: 0;
+}
+
+.gallery img {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.gallery figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+
+/* Fonctions : des cartes */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li,
+.pair > div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.features p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+/* Pour démarrer : trois étapes numérotées */
+
+.start {
+  display: grid;
+  gap: 12px;
+  max-width: 62ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.start li {
+  counter-increment: etape;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.start li::before {
+  content: counter(etape);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* Vie privée et licence */
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.pair h2 {
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.pair ul {
+  margin: 12px 0;
+  padding-left: 1.25em;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.pair li + li {
+  margin-top: 8px;
+}
+
+.pair p {
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+footer {
+  margin-top: var(--section-gap);
+  padding-block: 28px 48px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Pages de texte (confidentialité) */
+
+.doc {
+  width: min(760px, 100% - 32px);
+  margin: 0 auto;
+  padding: 32px 0 64px;
+}
+
+.doc {
+  overflow-wrap: anywhere;
+}
+
+.doc h1 {
+  margin: 0 0 12px;
+  font-size: var(--fs-title);
+}
+
+.doc h2 {
+  margin: 28px 0 8px;
+  font-size: var(--fs-body);
+}
+
+.doc ul {
+  padding-left: 1.25em;
+}
+
+.hero-slim {
+  padding-bottom: 12px;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --section-gap: 56px;
+  }
+
+  .hero-body {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .phone {
+    width: min(240px, 70%);
+  }
+
+  .facts,
+  .pair {
+    grid-template-columns: 1fr;
+  }
+
+  /* Les captures défilent à l'horizontale plutôt que de rapetisser. */
+  .gallery {
+    display: flex;
+    gap: 16px;
+    margin-inline: -16px;
+    padding: 4px 16px 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .gallery li {
+    flex: 0 0 62%;
+    scroll-snap-align: center;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --section-gap: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

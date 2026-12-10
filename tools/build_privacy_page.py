@@ -39,11 +39,18 @@ def main():
   <title>{titre}</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" href="../images/icon.png">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="../theme.css">
 </head>
 <body>
-  <main class="wrap" style="padding-block: 2rem">
-    <p><a href="../">← Sonorama</a></p>
+  <header class="hero hero-slim">
+    <div class="wrap">
+      <nav class="topbar">
+        <a class="brand" href="../"><img src="../images/icon.png" alt="" width="40" height="40">Sonorama</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
 {corps}
   </main>
 </body>
