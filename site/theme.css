@@ -1,0 +1,138 @@
+/* Identité de Sonorama : marine et or. Couleurs reprises du thème de l'appli (ui/theme/Theme.kt).
+   Le socle commun est dans base.css. */
+:root {
+  --hero-from: #001c3b;
+  --hero-to: #003366;
+  --accent: #ffcc66;
+  --on-accent: #261900;
+  --bg: #f8f9ff;
+  --card: #ffffff;
+  --text: #191c20;
+  --muted: #42474e;
+  --line: #dfe3eb;
+  --link: #003366;
+  --chip: #d3e4ff;
+  --chip-ring: #003366;
+  --chip-text: #001c3b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hero-from: #090d12;
+    --hero-to: #0e2a4a;
+    --bg: #0e1318;
+    --card: #151b22;
+    --text: #e0e2e9;
+    --muted: #c2c7cf;
+    --line: #30353b;
+    --link: #a5c8ff;
+    --chip: #1a2a3d;
+    --chip-ring: #a5c8ff;
+    --chip-text: #d3e4ff;
+  }
+}
+
+/* Mode vocal : la phrase lue flotte sur le fond, sans encadré. */
+
+.demo {
+  max-width: 32em;
+  margin: 0 0 48px;
+}
+
+.demo blockquote {
+  margin: 0;
+}
+
+.demo blockquote p {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: var(--fs-title);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+/* Les mots que l'appli a entendus. */
+mark {
+  padding: 0 0.2em;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-style: normal;
+}
+
+.demo figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 24px;
+  font-size: var(--fs-small);
+}
+
+.demo-label {
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--chip-text);
+  font-weight: 600;
+}
+
+/* Anneau du temps restant, comme sur les cartes déclenchées à la voix. */
+.ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: conic-gradient(var(--chip-ring) var(--left), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px);
+  mask: radial-gradient(circle, transparent 5px, #000 6px);
+}
+
+/* Les trois temps du mode vocal. */
+.how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+  counter-reset: temps;
+}
+
+.how li {
+  counter-increment: temps;
+}
+
+.how li::before {
+  content: counter(temps);
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.how p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .how {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}

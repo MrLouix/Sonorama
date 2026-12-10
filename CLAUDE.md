@@ -56,3 +56,7 @@ Les tests d'écran (`ScreensTest`, Robolectric) écrivent des captures dans `app
 - `tools/check_pack.py` recopie les règles de `PackManifest.kt` : toute règle d'import modifiée se reporte dans les deux.
 - Aucun son ElevenLabs dans un pack ni dans l'APK : ses conditions interdisent la distribution des effets seuls ou en collection.
 - Les clés des listes Compose (`LazyColumn`, `LazyVerticalGrid`) viennent d'identifiants, jamais de noms affichés : un pack peut répéter un nom.
+
+## Site GitHub Pages
+
+`site/base.css` est le socle commun des sites FamilyPlanner et Sonorama (boutons, tailles, polices, sections, pied de page) : il est identique dans les deux dépôts, toute modification se reporte dans l'autre. Les couleurs et les composants propres à l'appli vont dans `site/theme.css`. Ordre des sections : bandeau d'accueil, point fort, captures, « Et aussi », « Pour démarrer », vie privée et libre, pied de page.
