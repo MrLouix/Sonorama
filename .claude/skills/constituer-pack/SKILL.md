@@ -87,6 +87,10 @@ python3 tools/prepare_loop.py --check mon-pack/audio/*.ogg                      
   « Niveau change au raccord » : l'outil a déjà cherché le meilleur passage ; en imposer un autre avec `--skip`, ou
   laisser l'écoute trancher pour un son irrégulier (gouttes, vagues). « Niveau perçu » : des pics isolés bloquent le
   limiteur ; augmenter `--limiting` (8 dB par défaut) si l'écoute le permet.
+- « Premier moment fort à X s » : déclenchée à la voix, la carte semblerait en retard (un meuglement qui arrive
+  après 4 s fait croire à un mot-clé raté). La préparation fait déjà partir la boucle juste avant son premier
+  moment fort (sauf `--keep-start`) ; pour une boucle existante : `prepare_loop.py boucle.ogg --rotate`. Faire tourner
+  une boucle ne crée pas de raccord nouveau ; l'écart de niveau au début est alors attendu.
 - Une source de moins de 33 s demande `--repeat`.
 - `--concat` assemble des extraits différents : le passage de l'un à l'autre peut s'entendre. Préférer
   une seule source assez longue, sinon le signaler à l'utilisateur.
