@@ -463,9 +463,10 @@ class MixEngineTest {
         assertTrue(h.engine.state.value.playing)
         assertEquals(5000L, h.engine.state.value.timed["wolf"]?.durationMs)
         assertEquals(5000L, h.engine.state.value.timed["wolf"]?.endsAtMs)
-        advanceTimeBy(560)
+        // Fondu d'entrée court : le son doit s'entendre tout de suite après le mot-clé.
+        advanceTimeBy(MixEngine.TIMED_FADE_IN_MS + 60L)
         assertEquals(1f, player.gain, 1e-4f)
-        advanceTimeBy(4500)
+        advanceTimeBy(4850)
         assertTrue(player.gain < 1f)
         assertTrue(h.engine.state.value.timed.isEmpty())
         advanceTimeBy(1100)

@@ -652,7 +652,7 @@ class MixEngine(
         const val MAX_SOUNDS = 12
         const val TICK_MS = 20L
         const val READY_TIMEOUT_MS = 1000L
-        const val TIMED_FADE_IN_MS = 500
+        const val TIMED_FADE_IN_MS = 150
         const val TIMED_FADE_OUT_MS = 1000
     }
 }

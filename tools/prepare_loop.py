@@ -11,7 +11,9 @@
   5. recentrage de la stéréo au-delà de 2 dB d'écart entre les canaux ;
   6. normalisation au niveau du pack de base (−17 LUFS, crête réelle ≤ −1,5 dBTP, limiteur) ;
   7. encodage Ogg Vorbis (qualité 4, environ 128 kbit/s), sans métadonnées ;
-  8. contrôle : saut au point de bouclage, écart de niveau entre la fin et le début.
+  8. départ juste avant le premier moment fort (un meuglement, une vague) : déclenchée à la voix,
+     la carte doit s'entendre tout de suite (--keep-start pour garder le début du passage) ;
+  9. contrôle : saut au point de bouclage, écart de niveau entre la fin et le début, premier pic.
 
 Dépendances : Python 3.10+, numpy, ffmpeg (avec libvorbis).
 
@@ -19,6 +21,7 @@ Usage :
   python3 tools/prepare_loop.py source.wav sortie.ogg
   python3 tools/prepare_loop.py source.mp3 sortie.ogg --duration 90 --crossfade 4
   python3 tools/prepare_loop.py sortie.ogg --check          # contrôle seul d'une boucle existante
+  python3 tools/prepare_loop.py sortie.ogg --rotate         # fait partir une boucle existante de son premier pic
 Plusieurs sources (--concat) sont mises bout à bout avant le bouclage, utile quand un générateur
 limite la durée d'un extrait. Une source de moins de 33 s demande --repeat : la boucle est répétée jusqu'à 30 s.
 """
@@ -42,6 +45,11 @@ PEAK_DB = -1.5  # crête réelle (suréchantillonnée 4 fois)
 MAX_LIMITING_DB = 8.0  # au-delà, le limiteur s'entendrait : on laisse le son plus bas
 MAX_BALANCE_DB = 2.0
 SILENCE_DB = -50.0
+PEAK_WINDOW = SR // 20  # 50 ms
+LATE_PEAK = 1.0  # s : au-delà, un déclenchement vocal semble arriver en retard
+PEAK_LEAD = 0.15  # s gardées avant le premier pic
+ROTATE_AFTER = 0.5  # s : un premier pic plus proche du début est laissé où il est
+MIN_CONTRAST_DB = 3.0  # écart entre les moments forts et le niveau médian : en dessous, le son est continu
 
 
 # ------------------------------------------------------------------------- entrée / sortie
@@ -249,6 +257,37 @@ def best_window(stereo: np.ndarray, target: float, crossfade: float) -> tuple[fl
     return best[1], best[2]
 
 
+# ------------------------------------------------------------------------------ premier pic
+
+
+def first_peak(stereo: np.ndarray) -> float | None:
+    """Début du premier moment fort, en secondes ; None pour un son continu (pluie, ruisseau, ventilateur).
+
+    Un moment fort est une fenêtre de 50 ms parmi les 10 % les plus fortes de la boucle.
+    """
+    frames = stereo.shape[1] // PEAK_WINDOW
+    if frames == 0:
+        return None
+    power = np.mean(stereo[:, : frames * PEAK_WINDOW].reshape(2, frames, PEAK_WINDOW) ** 2, axis=(0, 2))
+    levels = 10 * np.log10(power + 1e-12)
+    loud = np.percentile(levels, 90)
+    if loud - np.median(levels) < MIN_CONTRAST_DB:
+        return None
+    return float(np.argmax(levels >= loud)) * PEAK_WINDOW / SR
+
+
+def rotate_to_peak(loop: np.ndarray) -> tuple[np.ndarray, float]:
+    """Fait partir la boucle juste avant son premier moment fort ; renvoie la boucle et le décalage en secondes.
+
+    La boucle enchaîne sa fin sur son début : la faire tourner ne crée aucun raccord nouveau.
+    """
+    peak = first_peak(loop)
+    if peak is None or peak <= ROTATE_AFTER:
+        return loop, 0.0
+    shift = int((peak - PEAK_LEAD) * SR)
+    return np.roll(loop, -shift, axis=1), shift / SR
+
+
 # ---------------------------------------------------------------------------------- contrôle
 
 
@@ -275,14 +314,23 @@ def check(stereo: np.ndarray, label: str) -> bool:
     if jump > max(typical * 1.5, 0.02):
         print("  ⚠ saut au raccord : un clic est probable")
         ok = False
+    onset = first_peak(stereo)
+    starts_on_peak = onset is not None and onset <= PEAK_LEAD + 0.1
     if abs(tail - head) > 3:
-        print("  ⚠ le niveau change de plus de 3 dB au raccord")
-        ok = False
+        if starts_on_peak:
+            # Boucle qui part de son premier moment fort : l'écart est voulu, seul le saut compte au raccord.
+            print("  début sur un moment fort : écart de niveau attendu au raccord")
+        else:
+            print("  ⚠ le niveau change de plus de 3 dB au raccord")
+            ok = False
     if abs(level - LOUDNESS) > 1.5:
         print(f"  ⚠ niveau perçu éloigné de {LOUDNESS:.0f} LUFS : le son tranchera avec les autres")
         ok = False
     if peak > PEAK_DB + 0.3:
         print("  ⚠ crête trop haute")
+        ok = False
+    if onset is not None and onset > LATE_PEAK:
+        print(f"  ⚠ premier moment fort à {onset:.1f} s : déclenchée à la voix, la carte semblera en retard (--rotate)")
         ok = False
     if ok:
         print("  ✓ prête pour un pack")
@@ -291,7 +339,7 @@ def check(stereo: np.ndarray, label: str) -> bool:
 
 def build(
     sources: list[Path], target: float, crossfade: float, highpass: float, skip: float | None, repeat: bool,
-    limiting: float = MAX_LIMITING_DB,
+    limiting: float = MAX_LIMITING_DB, keep_start: bool = False,
 ) -> tuple[np.ndarray, float, float, int]:
     """Sources → boucle normalisée, début et durée du passage retenu, nombre de répétitions."""
     parts = [trim_silence(decode(path, highpass)) for path in sources]
@@ -324,7 +372,10 @@ def build(
     while repeat and loop.shape[1] * times < MIN_DURATION * SR:
         times += 1
     loop = normalize(balance(loop), limiting=limiting)
-    return np.tile(loop, (1, times)), skip, duration, times
+    loop = np.tile(loop, (1, times))
+    if not keep_start:
+        loop, _ = rotate_to_peak(loop)
+    return loop, skip, duration, times
 
 
 def write(loop: np.ndarray, out: Path, quality: float) -> int:
@@ -353,11 +404,24 @@ def main() -> None:
     parser.add_argument("--repeat", action="store_true", help="source courte : répéter la boucle jusqu'à 30 s")
     parser.add_argument("--concat", action="store_true", help="mettre les sources bout à bout, avec un fondu de 1 s entre elles")
     parser.add_argument("--check", action="store_true", help="contrôler une boucle existante sans rien produire")
+    parser.add_argument("--rotate", action="store_true", help="faire partir des boucles existantes de leur premier moment fort (réécrites sur place)")
+    parser.add_argument("--keep-start", action="store_true", help="ne pas déplacer le départ de la boucle vers son premier moment fort")
     args = parser.parse_args()
 
     if args.check:
         ok = all(check(decode(path), str(path)) for path in args.source)
         sys.exit(0 if ok else 1)
+    if args.rotate:
+        for path in args.source:
+            # Décodage sans coupe-bas : la boucle est déjà prête, on ne fait que déplacer son départ.
+            loop, shift = rotate_to_peak(decode(path))
+            if shift == 0:
+                print(f"{path} : départ inchangé")
+                continue
+            size = write(loop, path, args.quality)
+            print(f"{path} : départ avancé de {shift:.2f} s ({size} Ko)")
+            check(decode(path), str(path))
+        sys.exit(0)
 
     sources = list(args.source)
     out = args.out
@@ -372,7 +436,9 @@ def main() -> None:
     if len(sources) > 1 and not args.concat:
         sys.exit("Plusieurs sources : ajoutez --concat pour les mettre bout à bout.")
 
-    loop, skip, duration, times = build(sources, args.duration, args.crossfade, args.highpass, args.skip, args.repeat, args.limiting)
+    loop, skip, duration, times = build(
+        sources, args.duration, args.crossfade, args.highpass, args.skip, args.repeat, args.limiting, args.keep_start,
+    )
     size = write(loop, out, args.quality)
     print(f"Boucle écrite : {out} ({size} Ko) · passage de {skip:.1f} à {skip + duration:.1f} s" + (f" · répétée {times} fois" if times > 1 else ""))
     # Contrôle sur le fichier encodé, tel que l'appli le lira.
