@@ -134,8 +134,8 @@ def circular_filter(signal: np.ndarray, shape: np.ndarray) -> np.ndarray:
 
 
 def finish(stereo: np.ndarray) -> np.ndarray:
-    """Même niveau perçu et même limiteur que les boucles enregistrées."""
-    return prepare_loop.normalize(stereo)
+    """Même niveau perçu, même limiteur et même départ (premier moment fort) que les boucles enregistrées."""
+    return prepare_loop.rotate_to_peak(prepare_loop.normalize(stereo))[0]
 
 
 # ----------------------------------------------------------------------------- nature
@@ -657,7 +657,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--only", action="append", help="ne régénérer que ce son (répétable)")
     parser.add_argument("--quality", type=float, default=3.0, help="qualité Vorbis (3 ≈ 112 kbit/s)")
-    parser.add_argument("--version", type=int, default=6, help="version du pack")
+    parser.add_argument("--version", type=int, default=7, help="version du pack")
     args = parser.parse_args()
 
     audio_dir = args.out / "audio"

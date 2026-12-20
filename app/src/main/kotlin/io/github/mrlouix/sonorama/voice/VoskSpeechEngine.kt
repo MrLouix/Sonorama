@@ -60,13 +60,14 @@ class VoskSpeechEngine : SpeechEngine {
         val grammar = options.grammar
         val main = recognizer(model, grammar)
         val full = if (grammar != null && options.transcribe) recognizer(model, null) else null
+        // Tampon large : un téléphone qui prend un peu de retard rattrape au lieu de perdre du son, et des mots-clés.
         val bufferSize = maxOf(
             AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT),
-            SAMPLE_RATE / 5 * 2,
+            (SAMPLE_RATE * MIC_BUFFER_S * 2).toInt(),
         )
         val record = AudioRecord(
             MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
-            AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufferSize * 2,
+            AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufferSize,
         )
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
@@ -85,24 +86,26 @@ class VoskSpeechEngine : SpeechEngine {
         val worker = thread(name = "sonorama-voice", isDaemon = true) {
             try {
                 record.startRecording()
+                val clock = MicClock()
                 val buffer = ShortArray(SAMPLE_RATE / 10)
                 val level = LevelMeter()
                 while (running.get()) {
                     val read = record.read(buffer, 0, buffer.size)
                     if (read < 0) throw IllegalStateException("lecture du micro : $read")
                     if (read == 0) continue
+                    clock.add(read)
                     level.add(buffer, read)
-                    lowered?.offer(buffer, read)
+                    lowered?.offer(buffer, read, clock.backlogMs())
                     if (main.acceptWaveForm(buffer, read)) {
-                        val heard = finalOf(main)
+                        val heard = finalOf(main, clock.timing())
                         // Même vide : le détecteur de mots-clés doit oublier la phrase abandonnée.
                         listener.onFinal(heard)
                         if (grammar == null) transcribe(heard, level, listener)
                     } else {
                         // Répété même sans changement : la stabilité d'un mot se mesure sur ces répétitions.
-                        partialOf(main).takeIf { it.words.isNotEmpty() }?.let { listener.onPartial(it) }
+                        partialOf(main, clock.timing()).takeIf { it.words.isNotEmpty() }?.let { listener.onPartial(it) }
                     }
-                    if (full != null && full.acceptWaveForm(buffer, read)) transcribe(finalOf(full), level, listener)
+                    if (full != null && full.acceptWaveForm(buffer, read)) transcribe(finalOf(full, clock.timing()), level, listener)
                 }
             } catch (e: Throwable) {
                 if (running.get()) listener.onError(e)
@@ -140,15 +143,17 @@ class VoskSpeechEngine : SpeechEngine {
      * 16 kHz, le signal a ses fréquences multipliées par 0,84, plus proches d'une voix d'adulte.
      */
     private class LoweredRecognizer(private val create: () -> Recognizer, private val listener: SpeechListener) {
-        private val queue = ArrayBlockingQueue<ShortArray>(QUEUE_BUFFERS)
+        private class Chunk(val samples: ShortArray, val backlogMs: Long, val atMs: Long)
+
+        private val queue = ArrayBlockingQueue<Chunk>(QUEUE_BUFFERS)
         private val running = AtomicBoolean(true)
         private val worker = thread(name = "sonorama-voice-lowered", isDaemon = true) {
             runCatching(::run).onFailure { if (running.get()) listener.onError(it) }
         }
 
         /** Un téléphone trop lent perd du son ici, jamais dans le reconnaisseur principal. */
-        fun offer(buffer: ShortArray, count: Int) {
-            queue.offer(buffer.copyOf(count))
+        fun offer(buffer: ShortArray, count: Int, backlogMs: Long) {
+            queue.offer(Chunk(buffer.copyOf(count), backlogMs, nowMs()))
         }
 
         fun close() {
@@ -163,10 +168,16 @@ class VoskSpeechEngine : SpeechEngine {
                 var heardSamples = 0L
                 while (running.get()) {
                     val input = queue.poll(POLL_MS, TimeUnit.MILLISECONDS) ?: continue
-                    val samples = stretcher.process(input)
+                    val samples = stretcher.process(input.samples)
                     heardSamples += samples.size
+                    // Retard du micro, plus l'attente dans la file de ce reconnaisseur.
+                    val timing = HeardTiming(
+                        audioSec = heardSamples.toFloat() / SAMPLE_RATE,
+                        timeScale = LOWERED_SCALE,
+                        backlogMs = input.backlogMs + (nowMs() - input.atMs),
+                    )
                     if (recognizer.acceptWaveForm(samples, samples.size)) {
-                        listener.onFinal(finalOf(recognizer), SpeechSource.LOWERED)
+                        listener.onFinal(finalOf(recognizer, timing), SpeechSource.LOWERED)
                         // Reconnaisseur neuf : l'adaptation à la voix de l'adulte qui lit est oubliée.
                         if (heardSamples > RENEW_AFTER_S * SAMPLE_RATE) {
                             heardSamples = 0
@@ -175,7 +186,7 @@ class VoskSpeechEngine : SpeechEngine {
                             recognizer = fresh
                         }
                     } else {
-                        partialOf(recognizer).takeIf { it.words.isNotEmpty() }?.let { listener.onPartial(it, SpeechSource.LOWERED) }
+                        partialOf(recognizer, timing).takeIf { it.words.isNotEmpty() }?.let { listener.onPartial(it, SpeechSource.LOWERED) }
                     }
                 }
             } finally {
@@ -188,8 +199,28 @@ class VoskSpeechEngine : SpeechEngine {
     private fun grammarJson(phrases: List<String>): String =
         JsonArray((phrases.map { it.lowercase() } + "[unk]").map(::JsonPrimitive)).toString()
 
+    /** Son lu depuis le début de l'écoute, comparé au temps écoulé : ce qui reste dans le tampon du micro. */
+    private class MicClock {
+        private val startMs = nowMs()
+        private var samples = 0L
+
+        fun add(count: Int) {
+            samples += count
+        }
+
+        fun backlogMs(): Long = (nowMs() - startMs - samples * 1000 / SAMPLE_RATE).coerceAtLeast(0)
+
+        fun timing() = HeardTiming(audioSec = samples.toFloat() / SAMPLE_RATE, backlogMs = backlogMs())
+    }
+
     private companion object {
         const val SAMPLE_RATE = 16_000
+
+        /** Son que le micro garde en attente quand le reconnaisseur prend du retard. */
+        const val MIC_BUFFER_S = 2f
+
+        /** Une seconde du signal abaissé (étiré de 16 à 19 kHz) dure 16/19 s en réalité. */
+        const val LOWERED_SCALE = 16f / 19f
         const val STOP_TIMEOUT_MS = 1000L
         const val POLL_MS = 100L
 
@@ -201,21 +232,31 @@ class VoskSpeechEngine : SpeechEngine {
         // Un silence plus long évite de découper une lecture en segments de deux ou trois mots.
         const val SILENCE_BEFORE_S = 5f
         const val SILENCE_AFTER_S = 1f
-        const val MAX_PHRASE_S = 20f
+        // Plus court que 20 s : le résultat en cours, recalculé toutes les 0,1 s, coûte plus cher à mesure que
+        // la phrase s'allonge, et un téléphone lent finissait par prendre du retard sur la lecture.
+        const val MAX_PHRASE_S = 10f
 
-        fun finalOf(recognizer: Recognizer): Heard = parse(recognizer.result, "text", "result")
+        fun nowMs(): Long = System.nanoTime() / 1_000_000
 
-        fun partialOf(recognizer: Recognizer): Heard = parse(recognizer.partialResult, "partial", "partial_result")
+        fun finalOf(recognizer: Recognizer, timing: HeardTiming): Heard = parse(recognizer.result, "text", "result", timing)
 
-        /** Mots et confiances d'un résultat de Vosk ; sans détail par mot, le texte seul, tenu pour sûr. */
-        fun parse(json: String, textField: String, wordsField: String): Heard = runCatching {
+        fun partialOf(recognizer: Recognizer, timing: HeardTiming): Heard =
+            parse(recognizer.partialResult, "partial", "partial_result", timing)
+
+        /** Mots, confiances et fins de mot d'un résultat de Vosk ; sans détail par mot, le texte seul, tenu pour sûr. */
+        fun parse(json: String, textField: String, wordsField: String, timing: HeardTiming): Heard = runCatching {
             val result = Json.parseToJsonElement(json).jsonObject
             val words = result[wordsField]?.jsonArray
-                ?: return Heard.of(result[textField]?.jsonPrimitive?.content.orEmpty().trim())
+                ?: return Heard.of(result[textField]?.jsonPrimitive?.content.orEmpty().trim()).copy(timing = timing)
             Heard(
                 words.map { it.jsonObject }.map {
-                    HeardWord(it.getValue("word").jsonPrimitive.content, it["conf"]?.jsonPrimitive?.floatOrNull ?: 1f)
+                    HeardWord(
+                        it.getValue("word").jsonPrimitive.content,
+                        it["conf"]?.jsonPrimitive?.floatOrNull ?: 1f,
+                        it["end"]?.jsonPrimitive?.floatOrNull,
+                    )
                 },
+                timing,
             )
         }.getOrDefault(Heard(emptyList()))
     }

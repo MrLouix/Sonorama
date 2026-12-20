@@ -16,6 +16,7 @@ import io.github.mrlouix.sonorama.data.Page
 import io.github.mrlouix.sonorama.data.RecognitionMode
 import io.github.mrlouix.sonorama.data.Settings
 import io.github.mrlouix.sonorama.voice.Heard
+import io.github.mrlouix.sonorama.voice.HeardTiming
 import io.github.mrlouix.sonorama.voice.HeardWord
 import io.github.mrlouix.sonorama.voice.KeywordMatcher
 import io.github.mrlouix.sonorama.voice.SpeechEngine
@@ -98,6 +99,32 @@ class VoiceTest {
         val matcher = KeywordMatcher(mapOf("bord de mer" to listOf("waves")))
         val heard = Heard(listOf(HeardWord("bord", 0.9f), HeardWord("de", 1f), HeardWord("mer", 0.3f)))
         assertTrue(matcher.onPartial(heard).isEmpty())
+    }
+
+    @Test
+    fun `a keyword heard but filtered out is reported once the sentence ends`() {
+        val matcher = KeywordMatcher(mapOf("loup" to listOf("wolf"), "pluie" to listOf("rain")))
+        repeat(2) { assertTrue(matcher.onPartial(Heard.of("un loup sous la pluie", 0.3f)).isEmpty()) }
+        assertTrue(matcher.onPartial(Heard.of("un loup sous la pluie", 0.9f)).isNotEmpty())
+        assertTrue(matcher.onFinal(Heard.of("un loup sous la pluie", 0.3f)).isEmpty())
+        // Les deux mots-clés ont fini par passer : rien n'a été écarté.
+        assertTrue(matcher.takeMisses().isEmpty())
+
+        assertTrue(matcher.onPartial(Heard.of("un loup", 0.4f)).isEmpty())
+        assertTrue(matcher.onPartial(Heard.of("un loup", 0.5f)).isEmpty())
+        assertTrue(matcher.onFinal(Heard.of("un", 0.9f)).isEmpty())
+        val miss = matcher.takeMisses().single()
+        assertEquals("loup", miss.keyword)
+        assertEquals(0.5f, miss.confidence)
+        assertEquals(2, miss.results)
+        assertTrue(matcher.takeMisses().isEmpty())
+    }
+
+    @Test
+    fun `a hit carries the end of its last word`() {
+        val matcher = KeywordMatcher(mapOf("bord de mer" to listOf("waves")))
+        val heard = Heard(listOf(HeardWord("au", 1f, 0.4f), HeardWord("bord", 1f, 0.7f), HeardWord("de", 1f, 0.8f), HeardWord("mer", 1f, 1.2f)))
+        assertEquals(1.2f, matcher.onPartial(heard).single().endSec)
     }
 
     @Test
@@ -361,6 +388,35 @@ class VoiceTest {
         assertEquals("loup", hit.hit.keyword)
         assertEquals(listOf("wolf"), hit.hit.cardIds)
         assertEquals("le loup", hit.text)
+        assertNull(hit.delay)
+    }
+
+    @Test
+    fun `the transcript measures the trigger delay and lists filtered keywords`() = runTest {
+        val h = Harness(this)
+        h.transcribing = true
+        h.voice.setPage("forest")
+        h.voice.enable()
+        runCurrent()
+        // « loup » finit à 1 s ; le résultat arrive après 1,5 s d'audio lue, avec 200 ms en attente dans le micro.
+        val timing = HeardTiming(audioSec = 1.5f, backlogMs = 200, atMs = System.nanoTime() / 1_000_000)
+        h.speech.listener.onPartial(Heard(listOf(HeardWord("le", 1f, 0.5f), HeardWord("loup", 0.9f, 1.0f)), timing))
+        h.speech.listener.onPartial(Heard.of("la pluie", 0.2f))
+        h.speech.listener.onFinal(Heard.of("le loup", 0.9f))
+        h.speech.listener.onTranscript(Heard.of("le loup"), -30f)
+        runCurrent()
+        val entry = h.transcripts.single()
+        val delay = entry.hits.single().delay!!
+        assertEquals(500L, delay.decodeMs)
+        assertEquals(200L, delay.backlogMs)
+        assertTrue(delay.totalMs >= 700L)
+        assertEquals("pluie", entry.misses.single().miss.keyword)
+    }
+
+    @Test
+    fun `the lowered signal counts its time at real speed`() {
+        // Une seconde du signal étiré dure 16/19 s.
+        assertEquals(842L, HeardTiming(audioSec = 2f, timeScale = 16f / 19f, atMs = 0).decodeMs(1f))
     }
 
     @Test

@@ -47,8 +47,25 @@ interface VoiceServiceLauncher {
     fun stop()
 }
 
+/**
+ * Délai entre la fin d'un mot-clé prononcé et la demande de lecture de ses cartes, en ms, et ses parts :
+ * décodage par le reconnaisseur, son en attente dans le micro, passage jusqu'au fil de l'appli.
+ */
+data class TriggerDelay(val decodeMs: Long, val backlogMs: Long, val appMs: Long) {
+    val totalMs: Long get() = decodeMs + backlogMs + appMs
+}
+
 /** Mot-clé qui a déclenché des cartes, avec la phrase telle qu'elle était reconnue à cet instant. */
-data class TranscriptHit(val hit: KeywordHit, val text: String, val source: SpeechSource)
+data class TranscriptHit(
+    val hit: KeywordHit,
+    val text: String,
+    val source: SpeechSource,
+    /** Absent quand le moteur ne donne pas la fin des mots. */
+    val delay: TriggerDelay? = null,
+)
+
+/** Mot-clé entendu puis écarté par le filtre de confiance. */
+data class TranscriptMiss(val miss: KeywordMiss, val source: SpeechSource)
 
 /** Phrase entendue et ce qu'elle a déclenché. */
 data class TranscriptEntry(
@@ -58,6 +75,7 @@ data class TranscriptEntry(
     val hits: List<TranscriptHit>,
     /** Niveau moyen du micro pendant la phrase. */
     val levelDb: Float,
+    val misses: List<TranscriptMiss> = emptyList(),
 )
 
 /** Destination de la transcription ; n'existe que dans l'APK de débogage. */
@@ -101,6 +119,7 @@ class VoiceController(
     /** Ce qui exige de rouvrir le micro quand ça change : langue, mots-clés en mode limité, réglages. */
     private var sessionKey: Any? = null
     private val pendingHits = ArrayList<TranscriptHit>()
+    private val pendingMisses = ArrayList<TranscriptMiss>()
 
     init {
         scope.launch {
@@ -252,9 +271,16 @@ class VoiceController(
         if (hits.isEmpty() || !_state.value.enabled) return
         val cards = hits.flatMap { it.cardIds }.distinct()
         engine.trigger(cards, settings.value.voiceDurationSec * 1000L)
-        if (transcripts?.enabled == true) hits.mapTo(pendingHits) { TranscriptHit(it, heard.text, source) }
+        if (transcripts?.enabled == true) hits.mapTo(pendingHits) { TranscriptHit(it, heard.text, source, delayOf(it, heard)) }
         _state.value = _state.value.copy(lastKeyword = hits.last().keyword)
         armAutoStop()
+    }
+
+    private fun delayOf(hit: KeywordHit, heard: Heard): TriggerDelay? {
+        val timing = heard.timing ?: return null
+        val end = hit.endSec ?: return null
+        val now = System.nanoTime() / 1_000_000
+        return TriggerDelay(timing.decodeMs(end), timing.backlogMs, (now - timing.atMs).coerceAtLeast(0))
     }
 
     private inner class Listener : SpeechListener {
@@ -263,15 +289,21 @@ class VoiceController(
         }
 
         override fun onFinal(heard: Heard, source: SpeechSource) {
-            scope.launch { onHits(matchers.getValue(source).onFinal(heard), heard, source) }
+            scope.launch {
+                val detector = matchers.getValue(source)
+                onHits(detector.onFinal(heard), heard, source)
+                val misses = detector.takeMisses()
+                if (transcripts?.enabled == true && _state.value.enabled) misses.mapTo(pendingMisses) { TranscriptMiss(it, source) }
+            }
         }
 
         override fun onTranscript(heard: Heard, levelDb: Float) {
             scope.launch {
                 val sink = transcripts?.takeIf { it.enabled } ?: return@launch
                 val page = library.value.page(pageId ?: "")?.name?.get(language() == "fr").orEmpty()
-                sink.record(TranscriptEntry(heard, page, pendingHits.toList(), levelDb))
+                sink.record(TranscriptEntry(heard, page, pendingHits.toList(), levelDb, pendingMisses.toList()))
                 pendingHits.clear()
+                pendingMisses.clear()
             }
         }
 

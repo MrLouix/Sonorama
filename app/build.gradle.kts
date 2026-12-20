@@ -16,6 +16,12 @@ plugins {
 val keystoreFile: File = rootProject.file("keystore.properties")
 val keystore = Properties().apply { if (keystoreFile.isFile) keystoreFile.inputStream().use(::load) }
 
+// Commit compilé, pour le nom de version de debug ; vide hors d'un dépôt git.
+val gitDescription: Provider<String> = providers.exec {
+    commandLine("git", "describe", "--always", "--dirty=.dirty", "--exclude=*")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim().takeIf(String::isNotEmpty)?.let { "+$it" } ?: "" }
+
 android {
     namespace = "io.github.mrlouix.sonorama"
     // Compose 1.13 exige l'API 37.1 ; targetSdk reste 37.
@@ -54,6 +60,9 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            // Sans suffixe, une version de test afficherait le numéro de la dernière publication : on y ajoute
+            // le commit compilé (« 0.3.0-debug+f8fdc4e »), avec « .dirty » s'il reste des modifications locales.
+            versionNameSuffix = "-debug" + gitDescription.get()
         }
     }
 

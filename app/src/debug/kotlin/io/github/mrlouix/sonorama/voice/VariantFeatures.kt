@@ -109,7 +109,8 @@ object VariantFeatures {
 
 /**
  * Journal CSV du texte entendu : horodatage, phrase, cartes déclenchées, page affichée, mots-clés reconnus
- * et phrase en cours à cet instant, confiance des mots, niveau du micro. Texte seulement, jamais d'audio ;
+ * et phrase en cours à cet instant, confiance des mots, niveau du micro, délai de chaque déclenchement,
+ * mots-clés écartés par le filtre de confiance, retard du micro. Texte seulement, jamais d'audio ;
  * il reste dans le dossier privé de l'appli jusqu'à son export par l'utilisateur.
  */
 class TranscriptLog(context: Context) : TranscriptSink {
@@ -143,6 +144,18 @@ class TranscriptLog(context: Context) : TranscriptSink {
             hits.joinToString(" | ") { it.text },
             entry.heard.words.joinToString(" ") { "%.2f".format(Locale.ROOT, it.confidence) },
             "%.1f".format(Locale.ROOT, entry.levelDb),
+            hits.joinToString(" | ") { hit ->
+                hit.delay?.let {
+                    "%s %d (décodage %d, micro %d, appli %d)".format(
+                        Locale.ROOT, hit.hit.keyword, it.totalMs, it.decodeMs, it.backlogMs, it.appMs,
+                    )
+                }.orEmpty()
+            },
+            entry.misses.joinToString(" | ") {
+                val voice = if (it.source == SpeechSource.LOWERED) ", enfant" else ""
+                "%s (%.2f, %d résultats%s)".format(Locale.ROOT, it.miss.keyword, it.miss.confidence, it.miss.results, voice)
+            },
+            entry.heard.timing?.backlogMs?.toString().orEmpty(),
         ).joinToString(",", transform = ::csv)
         writer.execute {
             if (!file.exists()) file.writeText(HEADER) else upgradeHeader()
@@ -173,6 +186,7 @@ class TranscriptLog(context: Context) : TranscriptSink {
 
     private companion object {
         const val KEY = "enabled"
-        const val HEADER = "heure,texte,cartes,page,mots-clés,texte au déclenchement,confiances,niveau micro (dBFS)\n"
+        const val HEADER = "heure,texte,cartes,page,mots-clés,texte au déclenchement,confiances,niveau micro (dBFS)," +
+            "délai du déclenchement (ms),mots-clés écartés,retard du micro (ms)\n"
     }
 }

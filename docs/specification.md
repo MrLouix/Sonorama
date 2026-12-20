@@ -355,7 +355,7 @@ Ajouté le 24 nov. 2026. L'appli écoute la personne qui lit l'histoire et décl
 - Un bouton micro dans la barre basse allume et éteint l'écoute ; il affiche le dernier mot-clé reconnu.
 - Seules les cartes de la page affichée peuvent être déclenchées. Une page par histoire permet de choisir les sons possibles.
 - Un mot-clé reconnu lance toutes les cartes de la page qui le portent, tout de suite, quel que soit le mode (direct ou plan) et sans toucher au plan.
-- Le son joue pendant une durée réglable (3 à 30 s, 5 s par défaut), avec un fondu d'entrée de 0,5 s et de sortie de 1 s. Un mot-clé redit pendant ce temps relance le compte à rebours.
+- Le son joue pendant une durée réglable (3 à 30 s, 5 s par défaut), avec un fondu d'entrée de 0,15 s, pour que le son suive le mot sans attendre, et de sortie de 1 s. Un mot-clé redit pendant ce temps relance le compte à rebours.
 - Un anneau sur la carte montre le temps restant.
 
 **Cohabitation avec le mix**

@@ -7,11 +7,26 @@ fun interface SpeechSession {
     fun close()
 }
 
-/** Mot reconnu et confiance du reconnaisseur, de 0 à 1. */
-data class HeardWord(val text: String, val confidence: Float = 1f)
+/** Mot reconnu, confiance du reconnaisseur (de 0 à 1) et fin du mot sur l'échelle de [HeardTiming.audioSec]. */
+data class HeardWord(val text: String, val confidence: Float = 1f, val endSec: Float? = null)
 
-/** Suite de mots reconnus. */
-data class Heard(val words: List<HeardWord>) {
+/** Moment d'un résultat, pour mesurer le délai entre un mot prononcé et son déclenchement. */
+data class HeardTiming(
+    /** Secondes d'audio lues par le reconnaisseur quand il a donné ce résultat, sur l'échelle de ses mots. */
+    val audioSec: Float,
+    /** Durée réelle d'une seconde de cette échelle : 16/19 pour le signal abaissé, 1 sinon. */
+    val timeScale: Float = 1f,
+    /** Son déjà capté mais pas encore lu par le reconnaisseur : retard du téléphone sur le temps réel. */
+    val backlogMs: Long = 0,
+    /** Horloge monotone ([System.nanoTime], en ms) au moment du résultat. */
+    val atMs: Long = System.nanoTime() / 1_000_000,
+) {
+    /** Délai entre la fin d'un mot et ce résultat, en ms de temps réel. */
+    fun decodeMs(endSec: Float): Long = ((audioSec - endSec) * timeScale * 1000).toLong().coerceAtLeast(0)
+}
+
+/** Suite de mots reconnus ; [timing] est absent quand le moteur ne le donne pas. */
+data class Heard(val words: List<HeardWord>, val timing: HeardTiming? = null) {
     val text: String get() = words.joinToString(" ") { it.text }
 
     companion object {
