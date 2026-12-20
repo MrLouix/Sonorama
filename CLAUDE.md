@@ -57,6 +57,24 @@ Les tests d'écran (`ScreensTest`, Robolectric) écrivent des captures dans `app
 - Aucun son ElevenLabs dans un pack ni dans l'APK : ses conditions interdisent la distribution des effets seuls ou en collection.
 - Les clés des listes Compose (`LazyColumn`, `LazyVerticalGrid`) viennent d'identifiants, jamais de noms affichés : un pack peut répéter un nom.
 
+## Signature sans mot de passe sur le disque
+
+La publication peut se faire depuis la VM dev, où les mots de passe de la clé d'envoi ne sont jamais écrits.
+
+- `keystore.properties` y contient `storeFile`, `keyAlias` et `playServiceAccount`, mais pas `storePassword` ni `keyPassword`. Le `.jks` vit dans `~/cles` (droits 600).
+- `app/build.gradle.kts` prend alors les mots de passe dans les variables d'environnement `UPLOAD_STORE_PASSWORD` et `UPLOAD_KEY_PASSWORD`. Une valeur présente dans `keystore.properties` reste prioritaire : le PC Windows, qui les y garde, ne change rien.
+- Pour publier, le propriétaire tape les mots de passe dans son terminal, puis lance le script habituel :
+
+```bash
+read -rsp "Mot de passe du keystore : " UPLOAD_STORE_PASSWORD; echo
+read -rsp "Mot de passe de la clé : " UPLOAD_KEY_PASSWORD; echo
+export UPLOAD_STORE_PASSWORD UPLOAD_KEY_PASSWORD
+tools/release.sh vX.Y.Z
+```
+
+- Une session d'assistant ne lit jamais `~/cles`, ne demande pas ces mots de passe, ne les écrit dans aucun fichier et ne lance pas `tools/release.sh` : la publication reste un geste du propriétaire.
+- Sans ces variables ni mots de passe dans le fichier, la signature échoue : la version de publication n'est pas signée et `tools/release.sh` s'arrête sur « AAB non signé ».
+
 ## Site GitHub Pages
 
 `site/base.css` est le socle commun des sites FamilyPlanner et Sonorama (boutons, tailles, polices, sections, pied de page) : il est identique dans les deux dépôts, toute modification se reporte dans l'autre. Les couleurs et les composants propres à l'appli vont dans `site/theme.css`. Ordre des sections : bandeau d'accueil, point fort, captures, « Et aussi », « Pour démarrer », vie privée et libre, pied de page.
